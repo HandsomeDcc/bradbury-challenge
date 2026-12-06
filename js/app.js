@@ -46,6 +46,18 @@
   var renderToken = 0;
 
   var $ = function (id) { return document.getElementById(id); };
+  var NOTE_WORKS = ["day", "story", "poem", "essay"];
+  var ASSET_V = (function () {
+    var el = document.querySelector('script[src*="js/app.js"]');
+    var src = (el && (el.getAttribute("src") || el.src)) || "";
+    var m = src.match(/[?&]v=([^&]+)/);
+    return m ? decodeURIComponent(m[1]) : "";
+  })();
+  window.BC_ASSET_V = ASSET_V;
+  function assetUrl(path) {
+    if (!ASSET_V) return path;
+    return path + (path.indexOf("?") >= 0 ? "&" : "?") + "v=" + encodeURIComponent(ASSET_V);
+  }
 
   /* ---------- 繁／簡（顯示層轉換，不改寫資料或心得） ---------- */
   var converter = null;        // 作品內文用：只轉字（臺灣用字 → 簡體），不改詞
@@ -72,7 +84,7 @@
     if (converterLoading) return converterLoading;
     converterLoading = new Promise(function (resolve, reject) {
       var s = document.createElement("script");
-      s.src = "js/opencc-t2cn.js";
+      s.src = assetUrl("js/opencc-t2cn.js");
       s.async = true;
       s.onload = function () {
         try {
@@ -211,11 +223,93 @@
     return kept.concat(shuffle(missing));
   }
 
+
+  function newNoteId() { return Date.now() + "-" + Math.random().toString(36).slice(2, 6); }
+
+  function normalizeNotes(list) {
+    var out = [], migrated = [], seen = {};
+    if (!Array.isArray(list)) return { notes: out, migrated: migrated };
+    list.forEach(function (n) {
+      if (!n || typeof n !== "object") { migrated.push(null); return; }
+      var text = typeof n.text === "string" ? n.text
+        : typeof n.content === "string" ? n.content
+        : typeof n.body === "string" ? n.body
+        : "";
+      var id = (n.id != null && String(n.id).trim() !== "") ? String(n.id) : newNoteId();
+      if (seen[id]) id = newNoteId();
+      seen[id] = true;
+      var work = NOTE_WORKS.indexOf(n.work) >= 0 ? n.work : "day";
+      var day = Number(n.day);
+      if (!(day >= 1 && day <= TOTAL_DAYS)) day = 1;
+      var at = n.at != null ? String(n.at) : "";
+      var note = { id: id, day: day, work: work, text: text, at: at };
+      if (typeof n.editedAt === "string" && n.editedAt) note.editedAt = n.editedAt;
+      var changed = String(n.id) !== id || Number(n.day) !== day || n.work !== work || n.text !== text;
+      if (changed) migrated.push(note);
+      out.push(note);
+    });
+    return { notes: out, migrated: migrated.filter(Boolean) };
+  }
+
+  var confirmWait = null;
+  function onConfirmKey(e) {
+    if (e.key === "Escape") { e.preventDefault(); closeConfirm(false); return; }
+    if (e.key !== "Tab") return;
+    var btns = [$("confirmCancel"), $("confirmOk")].filter(Boolean);
+    if (!btns.length) return;
+    var i = btns.indexOf(document.activeElement);
+    e.preventDefault();
+    if (e.shiftKey) btns[(i <= 0 ? btns.length : i) - 1].focus();
+    else btns[(i + 1) % btns.length].focus();
+  }
+  function closeConfirm(result) {
+    var back = $("confirmBack");
+    if (back) back.hidden = true;
+    document.removeEventListener("keydown", onConfirmKey, true);
+    try { document.body.style.overflow = ""; } catch (err) {}
+    if (confirmWait) { var fn = confirmWait; confirmWait = null; fn(!!result); }
+  }
+  function askConfirm(opts) {
+    if (confirmWait) closeConfirm(false);
+    var back = $("confirmBack");
+    if (!back) {
+      back = h("div", { id: "confirmBack", class: "modal-back", hidden: "hidden", role: "presentation" }, [
+        h("div", { class: "modal", id: "confirmBox", role: "dialog", "aria-modal": "true",
+          "aria-labelledby": "confirmTitle" }, [
+          h("p", { id: "confirmTitle", class: "modal-title" }),
+          h("div", { class: "n-actions" }, [
+            h("button", { type: "button", class: "btn", id: "confirmCancel" }),
+            h("button", { type: "button", class: "btn primary", id: "confirmOk" })
+          ])
+        ])
+      ]);
+      back.addEventListener("click", function (e) { if (e.target === back) closeConfirm(false); });
+      ($("app") || document.body).appendChild(back);
+      $("confirmCancel").addEventListener("click", function () { closeConfirm(false); });
+      $("confirmOk").addEventListener("click", function () { closeConfirm(true); });
+    }
+    $("confirmTitle").textContent = tr(opts.title);
+    $("confirmCancel").textContent = tr(opts.cancel || "取消");
+    $("confirmOk").textContent = tr(opts.ok || "確定");
+    back.hidden = false;
+    document.addEventListener("keydown", onConfirmKey, true);
+    try { document.body.style.overflow = "hidden"; } catch (err) {}
+    $("confirmCancel").focus();
+    return new Promise(function (resolve) { confirmWait = resolve; });
+  }
+  function requestDelete(n) {
+    askConfirm({ title: "確定要刪除這則心得嗎？", ok: "刪除", cancel: "取消" })
+      .then(function (yes) { if (yes) deleteNote(n); });
+  }
+
   function load() {
     var s = {};
     try { s = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}") || {}; } catch (e) { s = {}; }
     state.read = s.read || {};
-    state.notes = Array.isArray(s.reflections) ? s.reflections : [];
+    state.ts = s.ts && typeof s.ts === "object" ? s.ts : {};
+    state.tomb = s.tomb && typeof s.tomb === "object" ? s.tomb : {};
+    var norm = normalizeNotes(Array.isArray(s.reflections) ? s.reflections : []);
+    state.notes = norm.notes;
     if (THEMES.some(function (t) { return t.id === s.themeId; })) state.themeId = s.themeId;
     if (s.script === "hans" || s.script === "hant") state.script = s.script;
     if (typeof s.fontStep === "number" && s.fontStep >= 0 && s.fontStep < FONT_STEPS.length) state.fontStep = s.fontStep;
@@ -226,8 +320,6 @@
       state.deckIndex = Math.min(Math.max(idx, 0), state.deck.length - 1);
     }
     state.langView = s.langView || {};
-    state.ts = s.ts && typeof s.ts === "object" ? s.ts : {};
-    state.tomb = s.tomb && typeof s.tomb === "object" ? s.tomb : {};
     state.sync = s.sync && typeof s.sync === "object" ? s.sync : {};
     state.sync.owner = state.sync.owner || "";
     state.sync.dirty = state.sync.dirty && typeof state.sync.dirty === "object" ? state.sync.dirty : {};
@@ -235,9 +327,15 @@
     // 舊資料（還沒有修改時間）：心得用 id 當建立時間，已讀標記給最小的時間
     state.notes.forEach(function (n) { if (!state.ts["n:" + n.id]) state.ts["n:" + n.id] = parseInt(n.id, 10) || 1; });
     Object.keys(state.read).forEach(function (k) { if (!state.ts["r:" + k]) state.ts["r:" + k] = 1; });
+    if (norm.migrated.length) {
+      norm.migrated.forEach(function (n) {
+        state.sync.dirty["n:" + n.id] = state.ts["n:" + n.id] || Date.now();
+      });
+    }
     state.startDate = validDate(s.startDate) ? s.startDate : taipeiToday();  // 預設：第一次打開的那天
     state.lastOpened = s.lastOpened || "";
     state.savedDay = typeof s.day === "number" ? s.day : null;
+    if (norm.migrated.length) save();
   }
 
   function save() {
@@ -482,7 +580,7 @@
       sel.setAttribute("data-n", selKey);
     }
     sel.value = String(state.day);
-    $("notesHeading").textContent = tr("第 " + state.day + " 天的心得（" + state.notes.filter(function (n) { return n.day === state.day; }).length + "）");
+    $("notesHeading").textContent = tr("第 " + state.day + " 天的心得（" + state.notes.filter(function (n) { return Number(n.day) === state.day; }).length + "）");
     $("eyebrow").textContent = tr("今天是第 " + tn + " 天 · 共 1000 天");
     document.title = tr("第 " + state.day + " 天") + "｜The Bradbury Challenge";
   }
@@ -548,7 +646,7 @@
     });
     var list = $("notesList");
     list.textContent = "";
-    var mine = state.notes.filter(function (n) { return n.day === state.day; });
+    var mine = state.notes.filter(function (n) { return Number(n.day) === state.day; });
     if (!mine.length) {
       list.appendChild(h("p", { class: "small", text: tr("還沒有心得，讀完就寫幾句吧。") }));
       return;
@@ -575,7 +673,7 @@
           h("div", { class: "n-b", text: n.text }),
           h("div", { class: "n-actions" }, [
             h("button", { type: "button", class: "btn n-edit", text: tr("編輯"), onclick: function () { startEdit(n); } }),
-            h("button", { type: "button", class: "btn n-del", text: tr("刪除"), onclick: function () { deleteNote(n); } })
+            h("button", { type: "button", class: "btn n-del", text: tr("刪除"), onclick: function () { requestDelete(n); } })
           ])
         );
         list.appendChild(h("div", { class: "panel note" }, kids));
@@ -690,7 +788,7 @@
     meta: function () { return state.sync; },
     saveMeta: function () { save(); },
     wipe: function () {     // 登出／換帳號：清掉個人資料，保留閱讀設定
-      closeEdit();
+      closeConfirm(false); closeEdit();
       state.read = {}; state.notes = []; state.tomb = {}; state.ts = {};
       state.sync = { owner: "", dirty: {}, lastPull: "" };
       state.langView = {};
@@ -774,7 +872,7 @@
     if (accountLoading) return accountLoading;
     accountLoading = new Promise(function (resolve, reject) {
       var s = document.createElement("script");
-      s.src = "js/account.js";
+      s.src = assetUrl("js/account.js");
       s.onload = function () { resolve(window.BCAccount); };
       s.onerror = function () { accountLoading = null; reject(new Error("account.js")); };
       document.head.appendChild(s);

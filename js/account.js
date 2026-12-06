@@ -16,6 +16,9 @@
   function loadScript(src) {
     return new Promise(function (resolve, reject) {
       var s = document.createElement("script");
+      if (window.BC_ASSET_V && src.indexOf("v=") < 0) {
+        src = src + (src.indexOf("?") >= 0 ? "&" : "?") + "v=" + encodeURIComponent(window.BC_ASSET_V);
+      }
       s.src = src; s.async = true;
       s.onload = resolve; s.onerror = function () { reject(new Error("load " + src)); };
       document.head.appendChild(s);

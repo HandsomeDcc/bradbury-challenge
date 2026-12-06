@@ -70,8 +70,9 @@ textarea { padding:14px; font-size:18px; line-height:1.7; resize:vertical; }
 .note .n-ed { font-size:15px; font-weight:700; margin-top:2px; }
 .note .n-b { font-size:18px; line-height:1.75; white-space:pre-wrap; word-break:break-word; }
 .note .n-editbox { margin-top:8px; min-height:8em; }
-.note .n-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; scroll-margin-bottom:96px; }
-.note .n-actions .btn { margin-top:0; flex:1; min-width:120px; min-height:44px; }
+.n-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+.n-actions .btn { margin-top:0; flex:1; min-width:120px; min-height:44px; }
+.note .n-actions { scroll-margin-bottom:96px; }
 .lib { font-size:17px; line-height:1.85; }
 .lib p { margin:0 0 10px; }
 .lib ul { margin:0; padding-left:22px; }
@@ -115,3 +116,19 @@ button:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visi
 .msg.ok { border:3px solid var(--fg); }
 .msg:empty { display:none; }
 .who { font-size:18px; font-weight:800; overflow-wrap:anywhere; margin:0 0 4px; }
+
+/* 確認對話框 */
+.modal-back {
+  position: fixed; inset: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: center;
+  padding: 20px 16px calc(20px + env(safe-area-inset-bottom));
+  background: color-mix(in srgb, var(--fg) 35%, transparent);
+}
+.modal {
+  background: var(--panel); color: var(--fg); -webkit-text-fill-color: var(--fg);
+  border: 3px solid var(--fg); border-radius: 14px;
+  padding: 22px 18px 18px; width: 100%; max-width: 420px;
+}
+.modal-title { margin: 0; font-size: 22px; font-weight: 800; line-height: 1.45; }
+.modal .n-actions { margin-top: 18px; }
+.modal .n-actions .btn { min-height: 48px; font-size: 18px; }

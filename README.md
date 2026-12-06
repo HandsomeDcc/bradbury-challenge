@@ -60,7 +60,7 @@ python3 scripts/add_batch.py todo --count 30     # 列出下一批 90 篇與原�
 - **使用者看到的**：頁面最上方一列「未登入．資料只存在這個瀏覽器」＋「登入／註冊」按鈕；登入後變成「已登入：信箱．已同步（HH:MM）」＋「帳號」按鈕（立即同步、更改密碼、登出）。
 - **合併規則**：每個項目（一則心得、一個已讀標記、一個設定）各自有修改時間，**最後修改者勝**。第一次登入時，這個瀏覽器原有的資料會和雲端合併（兩邊都不會丟）。離線時的修改先記在本機，恢復連線後自動送出。每 60 秒、回到分頁、恢復連線時會自動拉取其他裝置的修改。
 - **登出**會清掉這個瀏覽器上的心得與進度（雲端保留，下次登入回來）；同一個瀏覽器換登入另一個帳號，也不會把前一個帳號的資料混進去。
-- **程式**：`js/account.js`（登入介面＋同步，用到才載入）、`js/config.js`（公開的專案網址與 publishable key）、`js/vendor/supabase-js-2.120.0.js`（自帶、釘版本、無 CDN）；`js/app.js` 只提供一個很窄的 `window.BC` 介面。每批新內容（`add_batch.py`）完全不受影響。
+- **程式**：`js/account.js`（登入介面＋同步，用到才載入）、`js/config.js`（公開的專案網址與 publishable key）、`js/vendor/supabase-js-2.120.0.js`（自帶、釘版本、無 CDN）；`js/app.js` 只提供一個很窄的 `window.BC` 介面。每批新內容（`add_batch.py`）完全不受影響。 更新 `js/` 或 `css/` 時，請一併改 `index.html` 裡樣式表與 `app.js` 的 `?v=`，避免瀏覽器或 GitHub Pages 快取到舊檔。動態載入的 `account.js`、OpenCC、Supabase 客戶端會沿用同一個版本號。
 - **資料庫**：`supabase/schema.sql`（可重複執行）。只有一張表 `public.sync_items`（`user_id, kind, key, value jsonb, deleted, updated_at, synced_at`），RLS 全開，每個動作都限制 `auth.uid() = user_id`，`anon` 沒有任何權限；觸發器會擋掉過新的時間戳、單一使用者上限 20000 列、並在舊裝置遲到時保留較新的資料。`public.ping()` 是保活用的無害查詢。
 - **金鑰**：`js/config.js` 裡的 publishable key 是公開的，沒有 RLS 放行就讀不到任何資料。Management API 的 access token 只放在 box 的 `/workspace/secrets/supabase.env`，**不要 commit**。
 
