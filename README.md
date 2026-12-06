@@ -11,7 +11,7 @@
 - 每天第一次打開會自動跳到「今天」；同一天重新整理會停在你剛才看的那天。
 - 內容分批上線（每批 30 天）。今天的內容還沒上線時，頁面會顯示預定篇目，並可回到已上線的最後一天。
 - 隨機模式只從已上線的天數抽，新的一批上線後會自動加入。
-- 已讀、心得、開始日期、配色、字級、用字（繁／簡）都存在瀏覽器 localStorage（`bradbury-challenge-prototype-v1`），不會上傳。
+- 已讀、心得、開始日期、配色、字級、用字（繁／簡）預設只存在瀏覽器 localStorage（`bradbury-challenge-prototype-v1`）；登入帳號後才會同步到雲端（見下方「帳號與跨裝置同步」）。
 - 「用字」可切換繁體／簡體（預設繁體）。選簡體時，介面、篇名、作者、中譯、白話，以及文言或現代中文原文會在瀏覽器裡轉成簡體；英、日、俄等外文原文不改。心得只存你寫下的原文，切換用字不會改寫它。轉換用本站自備的 OpenCC `js/opencc-t2cn.js`（約 70 KB），只在第一次選簡體時載入，之後新增的批次不必另做簡體檔。
 
 ## 資料結構
@@ -52,6 +52,34 @@ python3 scripts/add_batch.py todo --count 30     # 列出下一批 90 篇與原�
 5. **建置**：`python3 scripts/add_batch.py build`
    — 資料不完整的天會被略過；`readyThrough` 只會推進到「連續完整」的最後一天。它會更新 `data/days/`、`plan.json` 的 status、`data/plan/` 與 `progress.json`。
 6. 本機開 `python3 -m http.server` 檢查幾天，然後 `git add -A && git commit -m "Content: days 31-60" && git push`。GitHub Pages 約一分鐘後更新。
+
+## 帳號與跨裝置同步（Supabase）
+
+任何人都能註冊（電子郵件＋密碼）；不登入時一切照舊，只存在瀏覽器 localStorage。登入後同步：心得（含刪除）、已讀進度、開始日期、閱讀設定（配色、字級、用字、順序）。
+
+- **使用者看到的**：頁面最上方一列「未登入．資料只存在這個瀏覽器」＋「登入／註冊」按鈕；登入後變成「已登入：信箱．已同步（HH:MM）」＋「帳號」按鈕（立即同步、更改密碼、登出）。
+- **合併規則**：每個項目（一則心得、一個已讀標記、一個設定）各自有修改時間，**最後修改者勝**。第一次登入時，這個瀏覽器原有的資料會和雲端合併（兩邊都不會丟）。離線時的修改先記在本機，恢復連線後自動送出。每 60 秒、回到分頁、恢復連線時會自動拉取其他裝置的修改。
+- **登出**會清掉這個瀏覽器上的心得與進度（雲端保留，下次登入回來）；同一個瀏覽器換登入另一個帳號，也不會把前一個帳號的資料混進去。
+- **程式**：`js/account.js`（登入介面＋同步，用到才載入）、`js/config.js`（公開的專案網址與 publishable key）、`js/vendor/supabase-js-2.120.0.js`（自帶、釘版本、無 CDN）；`js/app.js` 只提供一個很窄的 `window.BC` 介面。每批新內容（`add_batch.py`）完全不受影響。
+- **資料庫**：`supabase/schema.sql`（可重複執行）。只有一張表 `public.sync_items`（`user_id, kind, key, value jsonb, deleted, updated_at, synced_at`），RLS 全開，每個動作都限制 `auth.uid() = user_id`，`anon` 沒有任何權限；觸發器會擋掉過新的時間戳、單一使用者上限 20000 列、並在舊裝置遲到時保留較新的資料。`public.ping()` 是保活用的無害查詢。
+- **金鑰**：`js/config.js` 裡的 publishable key 是公開的，沒有 RLS 放行就讀不到任何資料。Management API 的 access token 只放在 box 的 `/workspace/secrets/supabase.env`，**不要 commit**。
+
+### 從零重建／還原
+
+1. 建 Supabase 專案（免費即可），把專案網址與 publishable key 填進 `js/config.js`。
+2. 執行 `scripts/sb.sh sql supabase/schema.sql`（需要 `SUPABASE_ACCESS_TOKEN` 與 `SUPABASE_PROJECT_REF`；也可以把 schema.sql 貼進 Dashboard 的 SQL Editor）。
+3. Auth 設定（Dashboard → Authentication，或 Management API `PATCH /v1/projects/{ref}/config/auth`）：
+   - Site URL：`https://handsomedcc.github.io/bradbury-challenge/`；Redirect URLs 加入同一個網址（含 `**`）。
+   - 密碼最短長度 8；關閉「Confirm email」（`mailer_autoconfirm: true`，註冊後立刻可用）；匿名登入關閉。
+   - 洩漏密碼檢查（HIBP）需要 Pro 方案，免費版沒有。
+4. 備份：Dashboard → Database → Backups（免費版沒有每日備份）；也可以隨時匯出資料：`scripts/sb.sh query "select * from public.sync_items"`。使用者的資料同時留在各自瀏覽器，登入時會自動補回雲端。
+5. 保活：`.github/workflows/keepalive.yml`（若還沒啟用，範本在 `supabase/keepalive.workflow.yml`，複製到 `.github/workflows/` 即可；推送 workflow 檔需要 gh token 有 `workflow` 權限）每 3 天呼叫一次 `public.ping()`，避免免費專案閒置 1 週被暫停。被暫停時到 Dashboard 按 Restore 即可（資料保留）。注意：GitHub 對 60 天沒有任何 commit 的公開 repo 會自動停用排程工作流程；每週的內容更新 commit 會讓它保持啟用。
+
+### 限制
+
+- 內建寄信服務每小時只能寄 **2 封**（整個專案共用）。目前只有「忘記密碼」會寄信（註冊不需要驗證信）；若用量變大，需要接自己的 SMTP（Resend、Brevo 等）。
+- 免費專案：500 MB 資料庫、5 萬月活躍使用者、閒置 1 週暫停（見保活）。
+- 沒有「刪除帳號」按鈕；需要時可在 Dashboard → Authentication → Users 刪除（相關資料會一併刪除）。
 
 ## 版權原則
 

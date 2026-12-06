@@ -31,8 +31,14 @@
     langView: {},
     noteTarget: "day",
     persistOk: true,
-    script: "hant"        // hant 繁體（預設）| hans 簡體
+    script: "hant",       // hant 繁體（預設）| hans 簡體
+    ts: {},               // 每個可同步項目的最後修改時間（毫秒）："n:<id>"、"r:<day>-<kind>"、"p:<設定名>"
+    tomb: {},             // 已刪除的心得：id -> 刪除時間
+    sync: { owner: "", dirty: {}, lastPull: "" },
+    accountActive: false
   };
+  var SYNC_PREFS = ["themeId", "fontStep", "script", "orderMode", "startDate"];
+  var changeCb = null;
   var dayCache = {};     // day -> {day, works} | "missing"
   var planCache = {};    // chunk -> {days:[...]}
   var renderToken = 0;
@@ -40,11 +46,17 @@
   var $ = function (id) { return document.getElementById(id); };
 
   /* ---------- 繁／簡（顯示層轉換，不改寫資料或心得） ---------- */
-  var converter = null;
+  var converter = null;        // 作品內文用：只轉字（臺灣用字 → 簡體），不改詞
+  var uiConverter = null;      // 介面用：連詞彙一起轉（軟體→软件、登入→登录…）
   var converterLoading = null;
   var scriptRequest = 0;
 
   function tr(s) {
+    if (s == null || s === "") return s;
+    if (state.script !== "hans" || !uiConverter) return s;
+    return uiConverter(String(s));
+  }
+  function trw(s) {            // 作品內容（原文、譯文、白話、篇名、作者…）
     if (s == null || s === "") return s;
     if (state.script !== "hans" || !converter) return s;
     return converter(String(s));
@@ -63,6 +75,8 @@
       s.onload = function () {
         try {
           converter = window.OpenCC.Converter({ from: "tw", to: "cn" });
+          uiConverter = window.OpenCC.ConverterFactory(window.OpenCC.Locale.from.twp, window.OpenCC.Locale.to.cn,
+            [[["登入", "登录"], ["注销", "退出登录"], ["装置", "设备"], ["脱机", "离线"], ["资料", "数据"]]]);
           resolve();
         } catch (e) { converterLoading = null; reject(e); }
       };
@@ -96,7 +110,7 @@
     if (script !== "hans" && script !== "hant") return;
     var req = ++scriptRequest;
     if (script === "hant") {
-      state.script = "hant";
+      setPref("script", "hant");
       save();
       applyStaticZh();
       renderAll();
@@ -107,7 +121,7 @@
     ensureConverter().then(function () {
       if (req !== scriptRequest) return;
       $("scriptHans").disabled = false;
-      state.script = "hans";
+      setPref("script", "hans");
       save();
       applyStaticZh();
       renderAll();
@@ -210,6 +224,15 @@
       state.deckIndex = Math.min(Math.max(idx, 0), state.deck.length - 1);
     }
     state.langView = s.langView || {};
+    state.ts = s.ts && typeof s.ts === "object" ? s.ts : {};
+    state.tomb = s.tomb && typeof s.tomb === "object" ? s.tomb : {};
+    state.sync = s.sync && typeof s.sync === "object" ? s.sync : {};
+    state.sync.owner = state.sync.owner || "";
+    state.sync.dirty = state.sync.dirty && typeof state.sync.dirty === "object" ? state.sync.dirty : {};
+    state.sync.lastPull = state.sync.lastPull || "";
+    // 舊資料（還沒有修改時間）：心得用 id 當建立時間，已讀標記給最小的時間
+    state.notes.forEach(function (n) { if (!state.ts["n:" + n.id]) state.ts["n:" + n.id] = parseInt(n.id, 10) || 1; });
+    Object.keys(state.read).forEach(function (k) { if (!state.ts["r:" + k]) state.ts["r:" + k] = 1; });
     state.startDate = validDate(s.startDate) ? s.startDate : taipeiToday();  // 預設：第一次打開的那天
     state.lastOpened = s.lastOpened || "";
     state.savedDay = typeof s.day === "number" ? s.day : null;
@@ -219,7 +242,7 @@
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({
         read: state.read, reflections: state.notes, themeId: state.themeId, fontStep: state.fontStep,
-        script: state.script,
+        script: state.script, ts: state.ts, tomb: state.tomb, sync: state.sync,
         orderMode: state.orderMode, deck: state.deck, deckIndex: state.deckIndex,
         langView: state.langView, day: state.day, startDate: state.startDate, lastOpened: taipeiToday()
       }));
@@ -228,6 +251,20 @@
     $("persistMsg").textContent = state.persistOk
       ? tr("心得與進度會儲存在這個瀏覽器裡。")
       : tr("目前環境無法儲存，重新整理後心得會消失。");
+  }
+
+  /* ---------- 同步用的修改標記（只在登入帳號時才會真的送出） ---------- */
+  function touch(k) {
+    var now = Date.now();
+    state.ts[k] = now;
+    state.sync.dirty[k] = now;
+    if (changeCb) window.setTimeout(changeCb, 0);
+  }
+  function setPref(name, val) {
+    if (state[name] === val) return false;
+    state[name] = val;
+    touch("p:" + name);
+    return true;
   }
 
   function scrollToId(id) {
@@ -281,7 +318,7 @@
         style: "--tbg:" + t.bg + ";--tfg:" + t.fg + ";--tborder:" + t.border,
         "aria-pressed": on ? "true" : "false",
         text: (on ? "✓ " : "") + tr(t.label),
-        onclick: function () { state.themeId = t.id; save(); renderSettings(); }
+        onclick: function () { setPref("themeId", t.id); save(); renderSettings(); }
       }));
     });
 
@@ -297,6 +334,7 @@
     $("startDate").value = state.startDate;
     $("startInfo").textContent = tr("第 1 天 = " + state.startDate.replace(/-/g, "/") + "。今天是第 " + todayNumber() + " 天（台北時間）。");
     applyStaticZh();
+    renderAccountBar();
     updateNav();
   }
 
@@ -339,7 +377,7 @@
     var showingZh = (hasZh && view === "zh") || (!hasZh && isZhLang(work.language));
     var raw = hasZh && view === "zh" ? work.textZh : work.text;
     // 中譯、白話、文言／現代中文原文要轉寫；外文原文（英、日、俄…）原樣顯示
-    var shown = showingZh || (view === "orig" && isZhLang(work.language)) ? tr(raw) : raw;
+    var shown = showingZh || (view === "orig" && isZhLang(work.language)) ? trw(raw) : raw;
     var props = [
       ["作者", work.author], ["國別", work.country], ["年份", work.year],
       ["語文", work.language], ["出處", work.source]
@@ -349,15 +387,15 @@
     var isRead = state.read[key] === true;
     var zhLang = state.script === "hans" ? "zh-Hans" : "zh-Hant";
 
-    var head = [h("div", { class: "kind", text: kindLabel(kind) }), h("h2", { text: tr(work.title) })];
-    if (work.titleZh && work.titleZh !== work.title) head.push(h("div", { class: "subtitle", text: tr(work.titleZh) }));
+    var head = [h("div", { class: "kind", text: kindLabel(kind) }), h("h2", { text: trw(work.title) })];
+    if (work.titleZh && work.titleZh !== work.title) head.push(h("div", { class: "subtitle", text: trw(work.titleZh) }));
     var sec = h("section", { id: ANCHORS[kind] }, [
       h("div", { class: "work-head" }, head),
       h("div", { class: "props" }, props.map(function (p) {
         var isUrl = /^https?:\/\//.test(p[1] || "");
         var val = isUrl
           ? h("a", { href: p[1], target: "_blank", rel: "noopener noreferrer", text: p[1] })
-          : h("span", { text: tr(p[1]) });
+          : h("span", { text: trw(p[1]) });
         return h("div", { class: "prop" }, [h("b", { text: tr(p[0]) }), val]);
       }))
     ]);
@@ -365,19 +403,19 @@
       sec.appendChild(h("div", { class: "row langrow" }, [
         h("button", { type: "button", class: "btn" + (view === "zh" ? " on" : ""), text: tr("中譯"),
           onclick: function () { state.langView[key] = "zh"; save(); renderWorks(); } }),
-        h("button", { type: "button", class: "btn" + (view === "orig" ? " on" : ""), text: tr(work.origLabel || "原文"),
+        h("button", { type: "button", class: "btn" + (view === "orig" ? " on" : ""), text: trw(work.origLabel || "原文"),
           onclick: function () { state.langView[key] = "orig"; save(); renderWorks(); } })
       ]));
     }
     var readingLang = (view === "zh" || isZhLang(work.language)) ? zhLang : undefined;
     sec.appendChild(h("div", { class: "panel reading" + (kind === "poem" ? " poem" : ""), lang: readingLang, text: shown }));
     if (work.baihua) {
-      sec.appendChild(h("div", { class: "panel baihua", lang: zhLang }, [h("strong", { text: tr("白話：") }), tr(work.baihua)]));
+      sec.appendChild(h("div", { class: "panel baihua", lang: zhLang }, [h("strong", { text: tr("白話：") }), trw(work.baihua)]));
     }
     sec.appendChild(h("button", {
       type: "button", class: "btn readbtn" + (isRead ? " on" : ""), "aria-pressed": isRead ? "true" : "false",
       text: tr(isRead ? "☑ 已讀完這篇（再按取消）" : "☐ 標記為已讀"),
-      onclick: function () { state.read[key] = !isRead; save(); renderWorks(); renderMetrics(); }
+      onclick: function () { state.read[key] = !isRead; touch("r:" + key); save(); renderWorks(); renderMetrics(); }
     }));
     return sec;
   }
@@ -398,7 +436,7 @@
       if (!e || state.day !== n) return;
       panel.insertBefore(h("p", { class: "label", text: tr("預定篇目：") }), back);
       panel.insertBefore(h("ul", { class: "planned" }, e.works.map(function (w) {
-        return h("li", { text: tr((KIND_LABEL[w.type] || w.type) + "｜" + (w.titleZh || w.title) + "　" + (w.authorZh || w.author) + "（" + w.country + "）") });
+        return h("li", { text: trw((KIND_LABEL[w.type] || w.type) + "｜" + (w.titleZh || w.title) + "　" + (w.authorZh || w.author) + "（" + w.country + "）") });
       })), back);
     });
   }
@@ -467,6 +505,9 @@
         h("div", { class: "n-b", text: n.text }),
         h("button", { type: "button", class: "btn", text: tr("刪除"), onclick: function () {
           state.notes = state.notes.filter(function (x) { return x.id !== n.id; });
+          delete state.ts["n:" + n.id];
+          state.tomb[n.id] = Date.now(); state.sync.dirty["n:" + n.id] = state.tomb[n.id];
+          if (changeCb) window.setTimeout(changeCb, 0);
           save(); renderNotes(); renderMetrics(); renderDayHeader();
         } })
       ]));
@@ -475,7 +516,116 @@
 
   function renderAll() {
     renderSettings(); renderDayHeader(); renderMetrics(); renderWorks(); renderNotes();
+    document.dispatchEvent(new Event("bc:render"));
   }
+
+  /* ---------- 帳號列（沒登入時的預設文字；登入後由 account.js 接手） ---------- */
+  function renderAccountBar() {
+    if (state.accountActive) return;
+    $("syncStatus").textContent = tr("未登入．資料只存在這個瀏覽器");
+    $("accountBtn").textContent = tr("登入／註冊");
+  }
+
+  /* ---------- 給 account.js 用的窄介面 ---------- */
+  function syncItems() {
+    var out = [];
+    state.notes.forEach(function (n) {
+      out.push({ kind: "note", key: n.id, value: { day: n.day, work: n.work, text: n.text, at: n.at }, deleted: false, ts: state.ts["n:" + n.id] || 1 });
+    });
+    Object.keys(state.tomb).forEach(function (id) {
+      out.push({ kind: "note", key: id, value: {}, deleted: true, ts: state.tomb[id] });
+    });
+    Object.keys(state.read).forEach(function (k) {
+      out.push({ kind: "read", key: k, value: { v: !!state.read[k] }, deleted: false, ts: state.ts["r:" + k] || 1 });
+    });
+    SYNC_PREFS.forEach(function (name) {
+      out.push({ kind: "pref", key: name, value: { v: state[name] }, deleted: false, ts: state.ts["p:" + name] || 0 });
+    });
+    return out;
+  }
+  function itemId(it) { return (it.kind === "note" ? "n:" : it.kind === "read" ? "r:" : "p:") + it.key; }
+
+  function applyRemote(list) {
+    var scriptChanged = false;
+    var startChanged = false;
+    list.forEach(function (it) {
+      var id = itemId(it);
+      var ts = it.ts || 0;
+      if (it.kind === "note") {
+        state.notes = state.notes.filter(function (n) { return n.id !== it.key; });
+        if (it.deleted) {
+          state.tomb[it.key] = ts; delete state.ts[id];
+        } else {
+          var v = it.value || {};
+          if (typeof v.text !== "string" || WORK_KEYS.indexOf(v.work) < 0) return;
+          delete state.tomb[it.key];
+          state.notes.push({ id: it.key, day: Number(v.day) || 1, work: v.work, text: v.text, at: String(v.at || "") });
+          state.ts[id] = ts;
+        }
+      } else if (it.kind === "read") {
+        if (it.value && typeof it.value.v === "boolean") { state.read[it.key] = it.value.v; state.ts[id] = ts; }
+      } else if (it.kind === "pref") {
+        var val = it.value ? it.value.v : undefined;
+        if (it.key === "themeId" && THEMES.some(function (x) { return x.id === val; })) state.themeId = val;
+        else if (it.key === "fontStep" && typeof val === "number" && val >= 0 && val < FONT_STEPS.length) state.fontStep = val;
+        else if (it.key === "orderMode" && (val === "random" || val === "sequential")) {
+          state.orderMode = val;
+          if (val === "random" && !state.deck.length) {
+            var cur = state.day <= state.ready ? state.day : null;
+            var rest = shuffle(availableDays()).filter(function (n) { return n !== cur; });
+            state.deck = cur ? [cur].concat(rest) : rest; state.deckIndex = 0;
+          }
+        }
+        else if (it.key === "script" && (val === "hans" || val === "hant")) { if (val !== state.script) scriptChanged = val; }
+        else if (it.key === "startDate" && validDate(val)) {
+          if (daysBetween(val, taipeiToday()) >= 0 && val !== state.startDate) { state.startDate = val; startChanged = true; }
+        } else return;
+        state.ts[id] = ts;
+      }
+      delete state.sync.dirty[id];
+    });
+    state.notes.sort(function (a, b) { return (parseInt(b.id, 10) || 0) - (parseInt(a.id, 10) || 0); });
+    if (startChanged) state.day = todayNumber();
+    var done = function () { save(); renderAll(); };
+    if (scriptChanged === "hans") {
+      ensureConverter().then(function () { state.script = "hans"; done(); }).catch(done);
+    } else {
+      if (scriptChanged === "hant") state.script = "hant";
+      done();
+    }
+  }
+
+  var WORK_KEYS = ["day", "story", "poem", "essay"];
+
+  window.BC = {
+    h: h, tr: tr, trw: trw, $: $,
+    items: syncItems,
+    itemId: itemId,
+    apply: applyRemote,
+    dirtyIds: function () { return Object.keys(state.sync.dirty); },
+    dirtyItems: function () {
+      var map = {}; syncItems().forEach(function (it) { map[itemId(it)] = it; });
+      return Object.keys(state.sync.dirty).map(function (k) { return map[k]; }).filter(Boolean);
+    },
+    clean: function (it) {   // 送出成功後移除待同步標記（若期間又改過就保留）
+      var id = itemId(it);
+      if (state.sync.dirty[id] === it.ts) delete state.sync.dirty[id];
+      else if (state.sync.dirty[id] && state.sync.dirty[id] <= it.ts) delete state.sync.dirty[id];
+    },
+    dropDirty: function (it) { delete state.sync.dirty[itemId(it)]; },
+    meta: function () { return state.sync; },
+    saveMeta: function () { save(); },
+    wipe: function () {     // 登出／換帳號：清掉個人資料，保留閱讀設定
+      state.read = {}; state.notes = []; state.tomb = {}; state.ts = {};
+      state.sync = { owner: "", dirty: {}, lastPull: "" };
+      state.langView = {};
+      save(); renderAll();
+    },
+    onChange: function (fn) { changeCb = fn; },
+    setActive: function (on) { state.accountActive = !!on; if (!on) renderAccountBar(); },
+    isHans: function () { return state.script === "hans"; },
+    ready: function () { return state.ready > 0; }
+  };
 
   /* ---------- 行為 ---------- */
   function showDay(n) {
@@ -505,7 +655,7 @@
   }
   function pickRandom() {
     if (!isRandom() || state.deckIndex >= state.deck.length - 1) {
-      state.orderMode = "random";
+      setPref("orderMode", "random");
       state.deck = shuffle(availableDays(), state.day);
       state.deckIndex = 0;
       showDay(state.deck[0]);
@@ -515,7 +665,7 @@
     showDay(state.deck[state.deckIndex]);
   }
   function chooseOrder(mode) {
-    state.orderMode = mode;
+    setPref("orderMode", mode);
     if (mode === "random" && state.deck.length === 0) {
       var cur = state.day <= state.ready ? state.day : null;
       var rest = shuffle(availableDays()).filter(function (n) { return n !== cur; });
@@ -527,7 +677,7 @@
   function setStartDate(v) {
     if (!validDate(v)) return;
     if (daysBetween(v, taipeiToday()) < 0) v = taipeiToday();   // 第 1 天不能在未來
-    state.startDate = v;
+    setPref("startDate", v);
     state.day = todayNumber();
     save(); renderAll();
   }
@@ -535,15 +685,46 @@
     var box = $("noteBox");
     var text = box.value.trim();
     if (!text) return;
-    state.notes.unshift({ id: String(Date.now()), day: state.day, work: state.noteTarget, text: text, at: formatTaipei(new Date()) });
+    var nid = Date.now() + "-" + Math.random().toString(36).slice(2, 6);
+    state.notes.unshift({ id: nid, day: state.day, work: state.noteTarget, text: text, at: formatTaipei(new Date()) });
+    touch("n:" + nid);
     box.value = "";
     save(); renderNotes(); renderMetrics(); renderDayHeader();
   }
 
+  /* ---------- 帳號功能：用到才載入（登入過、或點「登入／註冊」、或從重設密碼信連回來） ---------- */
+  var accountLoading = null;
+  function loadAccount() {
+    if (window.BCAccount) return Promise.resolve(window.BCAccount);
+    if (accountLoading) return accountLoading;
+    accountLoading = new Promise(function (resolve, reject) {
+      var s = document.createElement("script");
+      s.src = "js/account.js";
+      s.onload = function () { resolve(window.BCAccount); };
+      s.onerror = function () { accountLoading = null; reject(new Error("account.js")); };
+      document.head.appendChild(s);
+    });
+    return accountLoading;
+  }
+  function wantsAccount() {
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        if (/^sb-.+-auth-token$/.test(localStorage.key(i) || "")) return true;
+      }
+    } catch (e) {}
+    return /(^|[#&?])(access_token|error_code|error_description|type=recovery)/.test(location.hash + "&" + location.search);
+  }
+
   function bind() {
-    $("fontDown").addEventListener("click", function () { state.fontStep = Math.max(0, state.fontStep - 1); save(); renderSettings(); });
-    $("fontUp").addEventListener("click", function () { state.fontStep = Math.min(FONT_STEPS.length - 1, state.fontStep + 1); save(); renderSettings(); });
-    $("fontReset").addEventListener("click", function () { state.fontStep = DEFAULT_FONT; save(); renderSettings(); });
+    $("accountBtn").addEventListener("click", function () {
+      $("accountBtn").disabled = true;
+      loadAccount().then(function (a) { a.toggle(); })
+        .catch(function () { $("syncStatus").textContent = tr("無法載入帳號功能，請檢查網路後再試。"); })
+        .then(function () { $("accountBtn").disabled = false; });
+    });
+    $("fontDown").addEventListener("click", function () { setPref("fontStep", Math.max(0, state.fontStep - 1)); save(); renderSettings(); });
+    $("fontUp").addEventListener("click", function () { setPref("fontStep", Math.min(FONT_STEPS.length - 1, state.fontStep + 1)); save(); renderSettings(); });
+    $("fontReset").addEventListener("click", function () { setPref("fontStep", DEFAULT_FONT); save(); renderSettings(); });
     $("scriptHant").addEventListener("click", function () { setScript("hant"); });
     $("scriptHans").addEventListener("click", function () { setScript("hans"); });
     $("orderSeq").addEventListener("click", function () { chooseOrder("sequential"); });
@@ -570,7 +751,7 @@
     var sameDay = state.lastOpened === taipeiToday();
     state.day = sameDay && state.savedDay && state.savedDay >= 1 && state.savedDay <= Math.max(state.ready, tn) ? state.savedDay : tn;
     bind();
-    var go = function () { renderAll(); save(); };
+    var go = function () { renderAll(); save(); if (wantsAccount()) loadAccount().catch(function () {}); };
     if (state.script === "hans") ensureConverter().then(go).catch(go);
     else go();
   }

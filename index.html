@@ -27,6 +27,11 @@
 <body>
 <div id="app" data-theme="paper">
   <main class="wrap" id="main">
+    <div class="accountbar">
+      <p class="small" id="syncStatus" role="status" aria-live="polite">未登入．資料只存在這個瀏覽器</p>
+      <button type="button" class="btn" id="accountBtn" aria-controls="account">登入／註冊</button>
+    </div>
+    <section class="panel account" id="account" aria-label="帳號" hidden></section>
     <p class="eyebrow" id="eyebrow">共 1000 天</p>
     <h1>The Bradbury Challenge</h1>
     <p class="lead" data-zh>每天一篇短篇小說、一首詩、一篇散文。1000 天不重複，取自世界各國。</p>
@@ -82,7 +87,7 @@
       <div class="label" data-zh>針對哪一篇</div>
       <div class="row" id="noteTargets"></div>
       <label class="label block" for="noteBox" data-zh>心得內容</label>
-      <textarea id="noteBox" rows="6"></textarea>
+      <textarea id="noteBox" rows="6" maxlength="6000"></textarea>
       <button type="button" class="btn primary wide" id="saveNote" data-zh>儲存心得</button>
       <p class="small" id="persistMsg">心得會儲存在這個瀏覽器裡。</p>
       <h2 class="sect small-h" id="notesHeading">這一天的心得</h2>
@@ -95,6 +100,7 @@
       <ul>
         <li data-zh>第幾天依你的開始日期計算（預設是第一次打開的那天），可在上方「閱讀設定」修改。</li>
         <li data-zh>內容分批上線；還沒上線的天數會先顯示預定篇目。</li>
+        <li data-zh>可以註冊帳號，把心得、已讀進度與設定同步到電腦和手機；不登入也能照常使用，資料只存在這個瀏覽器。</li>
         <li data-zh>外文作品附中文譯文：有可查證的公版中譯就用，沒有則標示「本站譯文」。文言文附白話。頁面可在「用字」切換成簡體，不影響你寫下的心得。</li>
         <li><span data-zh>完整篇目總表：</span><a href="data/plan.json" target="_blank" rel="noopener noreferrer">data/plan.json</a></li>
       </ul>
