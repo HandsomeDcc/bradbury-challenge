@@ -716,7 +716,7 @@
   },
   {
    "day": 14,
-   "status": "planned",
+   "status": "ready",
    "works": [
     {
      "id": "cur:c5841143",
@@ -770,7 +770,7 @@
   },
   {
    "day": 15,
-   "status": "planned",
+   "status": "ready",
    "works": [
     {
      "id": "cur:ca2c8355",
@@ -824,7 +824,7 @@
   },
   {
    "day": 16,
-   "status": "planned",
+   "status": "ready",
    "works": [
     {
      "id": "cur:37a99196",
@@ -878,7 +878,7 @@
   },
   {
    "day": 17,
-   "status": "planned",
+   "status": "ready",
    "works": [
     {
      "id": "cur:75234be5",
@@ -932,7 +932,7 @@
   },
   {
    "day": 18,
-   "status": "planned",
+   "status": "ready",
    "works": [
     {
      "id": "cur:a170df35",
