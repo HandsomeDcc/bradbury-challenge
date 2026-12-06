@@ -29,27 +29,32 @@
   <main class="wrap" id="main">
     <p class="eyebrow" id="eyebrow">共 1000 天</p>
     <h1>The Bradbury Challenge</h1>
-    <p class="lead">每天一篇短篇小說、一首詩、一篇散文。1000 天不重複，取自世界各國。</p>
+    <p class="lead" data-zh>每天一篇短篇小說、一首詩、一篇散文。1000 天不重複，取自世界各國。</p>
 
-    <h2 class="sect">閱讀設定</h2>
-    <div class="label">配色</div>
+    <h2 class="sect" data-zh>閱讀設定</h2>
+    <div class="label" data-zh>配色</div>
     <div class="row" id="themes"></div>
     <div class="label" id="fontLabel">字級</div>
     <div class="row">
-      <button type="button" class="btn" id="fontDown">A－ 縮小</button>
-      <button type="button" class="btn" id="fontUp">A＋ 放大</button>
-      <button type="button" class="btn" id="fontReset">還原</button>
+      <button type="button" class="btn" id="fontDown" data-zh>A－ 縮小</button>
+      <button type="button" class="btn" id="fontUp" data-zh>A＋ 放大</button>
+      <button type="button" class="btn" id="fontReset" data-zh>還原</button>
+    </div>
+    <div class="label" id="scriptLabel">用字</div>
+    <div class="row" role="group" aria-labelledby="scriptLabel">
+      <button type="button" class="btn on" id="scriptHant" aria-pressed="true">繁體</button>
+      <button type="button" class="btn" id="scriptHans" aria-pressed="false">簡體</button>
     </div>
     <div class="label" id="orderLabel">每日順序</div>
     <div class="row">
-      <button type="button" class="btn" id="orderSeq">依序</button>
-      <button type="button" class="btn" id="orderRand">隨機順序</button>
-      <button type="button" class="btn" id="randomOne">🎲 隨機一篇</button>
+      <button type="button" class="btn" id="orderSeq" data-zh>依序</button>
+      <button type="button" class="btn" id="orderRand" data-zh>隨機順序</button>
+      <button type="button" class="btn" id="randomOne" data-zh>🎲 隨機一篇</button>
     </div>
-    <label class="label block" for="startDate">開始日期（第 1 天）</label>
+    <label class="label block" for="startDate" data-zh>開始日期（第 1 天）</label>
     <div class="row">
       <input type="date" id="startDate" class="dateinput">
-      <button type="button" class="btn" id="startToday">從今天重新開始</button>
+      <button type="button" class="btn" id="startToday" data-zh>從今天重新開始</button>
     </div>
     <p class="small" id="startInfo"></p>
 
@@ -59,52 +64,52 @@
     <h2 class="sect" id="dayHeading">第 1 天</h2>
     <p class="small daydate" id="dayDate"></p>
     <button type="button" class="btn wide" id="goToday" hidden>回到今天</button>
-    <label class="label first" for="daySelect">選擇日期</label>
+    <label class="label first" for="daySelect" data-zh>選擇日期</label>
     <select id="daySelect"></select>
     <div class="metrics" id="metrics"></div>
     <div class="row jump">
-      <button type="button" class="btn" data-jump="w-story">小說</button>
-      <button type="button" class="btn" data-jump="w-poem">詩</button>
-      <button type="button" class="btn" data-jump="w-essay">散文</button>
-      <button type="button" class="btn" data-jump="w-notes">心得</button>
+      <button type="button" class="btn" data-jump="w-story" data-zh>小說</button>
+      <button type="button" class="btn" data-jump="w-poem" data-zh>詩</button>
+      <button type="button" class="btn" data-jump="w-essay" data-zh>散文</button>
+      <button type="button" class="btn" data-jump="w-notes" data-zh>心得</button>
     </div>
 
     <div id="works-top"></div>
     <div id="works"><p class="panel">載入中……</p></div>
 
     <section id="w-notes">
-      <h2 class="sect">寫下今天的心得</h2>
-      <div class="label">針對哪一篇</div>
+      <h2 class="sect" data-zh>寫下今天的心得</h2>
+      <div class="label" data-zh>針對哪一篇</div>
       <div class="row" id="noteTargets"></div>
-      <label class="label block" for="noteBox">心得內容</label>
+      <label class="label block" for="noteBox" data-zh>心得內容</label>
       <textarea id="noteBox" rows="6"></textarea>
-      <button type="button" class="btn primary wide" id="saveNote">儲存心得</button>
+      <button type="button" class="btn primary wide" id="saveNote" data-zh>儲存心得</button>
       <p class="small" id="persistMsg">心得會儲存在這個瀏覽器裡。</p>
       <h2 class="sect small-h" id="notesHeading">這一天的心得</h2>
       <div id="notesList"></div>
     </section>
 
-    <h2 class="sect">關於這 1000 天</h2>
+    <h2 class="sect" data-zh>關於這 1000 天</h2>
     <div class="panel lib">
-      <p>總表共 1000 天、3000 篇不重複的公有領域作品，涵蓋 50 多種語言、160 多個國家與地區、從古代到 20 世紀前半。</p>
+      <p data-zh>總表共 1000 天、3000 篇不重複的公有領域作品，涵蓋 50 多種語言、160 多個國家與地區、從古代到 20 世紀前半。</p>
       <ul>
-        <li>第幾天依你的開始日期計算（預設是第一次打開的那天），可在上方「閱讀設定」修改。</li>
-        <li>內容每週新增一批；還沒上線的天數會先顯示預定篇目。</li>
-        <li>外文作品附繁體中文：有可查證的公版中譯就用，沒有則標示「本站譯文」。文言文附白話。</li>
-        <li>完整篇目總表：<a href="data/plan.json" target="_blank" rel="noopener noreferrer">data/plan.json</a></li>
+        <li data-zh>第幾天依你的開始日期計算（預設是第一次打開的那天），可在上方「閱讀設定」修改。</li>
+        <li data-zh>內容分批上線；還沒上線的天數會先顯示預定篇目。</li>
+        <li data-zh>外文作品附中文譯文：有可查證的公版中譯就用，沒有則標示「本站譯文」。文言文附白話。頁面可在「用字」切換成簡體，不影響你寫下的心得。</li>
+        <li><span data-zh>完整篇目總表：</span><a href="data/plan.json" target="_blank" rel="noopener noreferrer">data/plan.json</a></li>
       </ul>
     </div>
-    <p class="small">來源：
-      <a href="https://zh.wikisource.org" target="_blank" rel="noopener noreferrer">中文維基文庫</a>、
-      <a href="https://en.wikisource.org" target="_blank" rel="noopener noreferrer">英文維基文庫</a>、
-      <a href="https://www.gutenberg.org" target="_blank" rel="noopener noreferrer">古騰堡計畫</a>、
-      <a href="https://www.aozora.gr.jp" target="_blank" rel="noopener noreferrer">青空文庫</a>
+    <p class="small"><span data-zh>來源：</span>
+      <a href="https://zh.wikisource.org" target="_blank" rel="noopener noreferrer" data-zh>中文維基文庫</a><span data-zh>、</span>
+      <a href="https://en.wikisource.org" target="_blank" rel="noopener noreferrer" data-zh>英文維基文庫</a><span data-zh>、</span>
+      <a href="https://www.gutenberg.org" target="_blank" rel="noopener noreferrer" data-zh>古騰堡計畫</a><span data-zh>、</span>
+      <a href="https://www.aozora.gr.jp" target="_blank" rel="noopener noreferrer" data-zh>青空文庫</a>
     </p>
-    <p class="small">日期與儲存時間都以台北時間（GMT+8）計算。</p>
+    <p class="small" data-zh>日期與儲存時間都以台北時間（GMT+8）計算。</p>
   </main>
-  <nav class="bar" aria-label="前後天">
-    <button type="button" class="btn" id="prev">‹ 上一天</button>
-    <button type="button" class="btn primary" id="next">下一天 ›</button>
+  <nav class="bar" id="dayNav" aria-label="前後天">
+    <button type="button" class="btn" id="prev" data-zh>‹ 上一天</button>
+    <button type="button" class="btn primary" id="next" data-zh>下一天 ›</button>
   </nav>
 </div>
 <noscript><p style="padding:20px;font-size:19px;color:#111;background:#fff">請開啟 JavaScript 才能閱讀。</p></noscript>

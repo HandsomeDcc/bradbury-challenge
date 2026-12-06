@@ -30,13 +30,93 @@
     deckIndex: 0,
     langView: {},
     noteTarget: "day",
-    persistOk: true
+    persistOk: true,
+    script: "hant"        // hant 繁體（預設）| hans 簡體
   };
   var dayCache = {};     // day -> {day, works} | "missing"
   var planCache = {};    // chunk -> {days:[...]}
   var renderToken = 0;
 
   var $ = function (id) { return document.getElementById(id); };
+
+  /* ---------- 繁／簡（顯示層轉換，不改寫資料或心得） ---------- */
+  var converter = null;
+  var converterLoading = null;
+  var scriptRequest = 0;
+
+  function tr(s) {
+    if (s == null || s === "") return s;
+    if (state.script !== "hans" || !converter) return s;
+    return converter(String(s));
+  }
+  function kindLabel(k) { return tr(KIND_LABEL[k] || k); }
+  function isZhLang(lang) {
+    return typeof lang === "string" && /中文|文言|白話|漢語|繁體|簡體|漢文/.test(lang);
+  }
+  function ensureConverter() {
+    if (converter) return Promise.resolve();
+    if (converterLoading) return converterLoading;
+    converterLoading = new Promise(function (resolve, reject) {
+      var s = document.createElement("script");
+      s.src = "js/opencc-t2cn.js";
+      s.async = true;
+      s.onload = function () {
+        try {
+          converter = window.OpenCC.Converter({ from: "tw", to: "cn" });
+          resolve();
+        } catch (e) { converterLoading = null; reject(e); }
+      };
+      s.onerror = function () { converterLoading = null; reject(new Error("opencc")); };
+      document.head.appendChild(s);
+    });
+    return converterLoading;
+  }
+  function applyStaticZh() {
+    var hans = state.script === "hans";
+    document.documentElement.lang = hans ? "zh-Hans" : "zh-Hant-TW";
+    $("app").setAttribute("data-script", hans ? "hans" : "hant");
+    document.querySelectorAll("[data-zh]").forEach(function (el) {
+      if (!el.hasAttribute("data-zh-src")) {
+        var src = el.getAttribute("data-zh");
+        el.setAttribute("data-zh-src", src || el.textContent);
+      }
+      el.textContent = tr(el.getAttribute("data-zh-src"));
+    });
+    var nav = $("dayNav");
+    if (nav) nav.setAttribute("aria-label", tr("前後天"));
+    $("scriptHant").className = "btn" + (state.script === "hant" ? " on" : "");
+    $("scriptHans").className = "btn" + (state.script === "hans" ? " on" : "");
+    $("scriptHant").setAttribute("aria-pressed", state.script === "hant" ? "true" : "false");
+    $("scriptHans").setAttribute("aria-pressed", state.script === "hans" ? "true" : "false");
+    $("scriptHant").textContent = tr("繁體");
+    $("scriptHans").textContent = tr("簡體");
+    $("scriptLabel").textContent = tr("用字") + "：" + tr(state.script === "hans" ? "簡體" : "繁體");
+  }
+  function setScript(script) {
+    if (script !== "hans" && script !== "hant") return;
+    var req = ++scriptRequest;
+    if (script === "hant") {
+      state.script = "hant";
+      save();
+      applyStaticZh();
+      renderAll();
+      return;
+    }
+    $("scriptHans").disabled = true;
+    $("scriptHans").textContent = "載入中…";
+    ensureConverter().then(function () {
+      if (req !== scriptRequest) return;
+      $("scriptHans").disabled = false;
+      state.script = "hans";
+      save();
+      applyStaticZh();
+      renderAll();
+    }).catch(function () {
+      if (req !== scriptRequest) return;
+      $("scriptHans").disabled = false;
+      $("scriptHans").textContent = "簡體";
+    });
+  }
 
   function h(tag, attrs, kids) {
     var el = document.createElement(tag);
@@ -121,6 +201,7 @@
     state.read = s.read || {};
     state.notes = Array.isArray(s.reflections) ? s.reflections : [];
     if (THEMES.some(function (t) { return t.id === s.themeId; })) state.themeId = s.themeId;
+    if (s.script === "hans" || s.script === "hant") state.script = s.script;
     if (typeof s.fontStep === "number" && s.fontStep >= 0 && s.fontStep < FONT_STEPS.length) state.fontStep = s.fontStep;
     if (s.orderMode === "random" || s.orderMode === "sequential") state.orderMode = s.orderMode;
     state.deck = syncDeck(s.deck);
@@ -138,14 +219,15 @@
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({
         read: state.read, reflections: state.notes, themeId: state.themeId, fontStep: state.fontStep,
+        script: state.script,
         orderMode: state.orderMode, deck: state.deck, deckIndex: state.deckIndex,
         langView: state.langView, day: state.day, startDate: state.startDate, lastOpened: taipeiToday()
       }));
       state.persistOk = true;
     } catch (e) { state.persistOk = false; }
     $("persistMsg").textContent = state.persistOk
-      ? "心得與進度會儲存在這個瀏覽器裡。"
-      : "目前環境無法儲存，重新整理後心得會消失。";
+      ? tr("心得與進度會儲存在這個瀏覽器裡。")
+      : tr("目前環境無法儲存，重新整理後心得會消失。");
   }
 
   function scrollToId(id) {
@@ -198,20 +280,23 @@
         type: "button", class: "btn theme" + (on ? " on" : ""),
         style: "--tbg:" + t.bg + ";--tfg:" + t.fg + ";--tborder:" + t.border,
         "aria-pressed": on ? "true" : "false",
-        text: (on ? "✓ " : "") + t.label,
+        text: (on ? "✓ " : "") + tr(t.label),
         onclick: function () { state.themeId = t.id; save(); renderSettings(); }
       }));
     });
 
-    $("fontLabel").textContent = "字級：" + FONT_STEPS[state.fontStep] + "px";
+    $("fontLabel").textContent = tr("字級") + "：" + FONT_STEPS[state.fontStep] + "px";
     $("fontDown").disabled = state.fontStep === 0;
     $("fontUp").disabled = state.fontStep === FONT_STEPS.length - 1;
     var rnd = isRandom();
-    $("orderLabel").textContent = "每日順序：" + (rnd ? "隨機順序 · 第 " + (state.deckIndex + 1) + " / " + state.deck.length + " 篇（只在已上線的天數裡抽）" : "依序");
+    $("orderLabel").textContent = tr("每日順序：" + (rnd
+      ? "隨機順序 · 第 " + (state.deckIndex + 1) + " / " + state.deck.length + " 篇（只在已上線的天數裡抽）"
+      : "依序"));
     $("orderSeq").className = "btn" + (state.orderMode === "sequential" ? " on" : "");
     $("orderRand").className = "btn" + (state.orderMode === "random" ? " on" : "");
     $("startDate").value = state.startDate;
-    $("startInfo").textContent = "第 1 天 = " + state.startDate.replace(/-/g, "/") + "。今天是第 " + todayNumber() + " 天（台北時間）。";
+    $("startInfo").textContent = tr("第 1 天 = " + state.startDate.replace(/-/g, "/") + "。今天是第 " + todayNumber() + " 天（台北時間）。");
+    applyStaticZh();
     updateNav();
   }
 
@@ -230,10 +315,10 @@
     var streak = 0;
     for (var i = todayNumber(); i >= 1; i--) { if (isDayComplete(i)) streak++; else if (i !== todayNumber()) break; }
     var items = [
-      ["這天已讀", today + " / 3"],
-      ["總進度", completed + " / " + TOTAL_DAYS],
-      ["連續完成", streak + " 天"],
-      ["我的心得", state.notes.length + " 則"]
+      [tr("這天已讀"), today + " / 3"],
+      [tr("總進度"), completed + " / " + TOTAL_DAYS],
+      [tr("連續完成"), streak + " " + tr("天")],
+      [tr("我的心得"), state.notes.length + " " + tr("則")]
     ];
     var box = $("metrics");
     box.textContent = "";
@@ -244,45 +329,54 @@
     });
     var pct = Math.round(completed / TOTAL_DAYS * 1000) / 10;
     $("progressBar").style.width = Math.max(pct, completed ? 1 : 0) + "%";
-    $("progressText").textContent = "1000 天挑戰：已完成 " + completed + " 天（" + pct + "%）· 目前已上線第 1–" + state.ready + " 天";
+    $("progressText").textContent = tr("1000 天挑戰：已完成 " + completed + " 天（" + pct + "%）· 目前已上線第 1–" + state.ready + " 天");
   }
 
   function renderWork(work, kind) {
     var key = readKey(state.day, kind);
     var hasZh = !!work.textZh;
     var view = hasZh ? (state.langView[key] || "zh") : "orig";
-    var shown = hasZh && view === "zh" ? work.textZh : work.text;
-    var props = [["作者", work.author], ["國別", work.country], ["年份", work.year], ["語文", work.language], ["出處", work.source]];
+    var showingZh = (hasZh && view === "zh") || (!hasZh && isZhLang(work.language));
+    var raw = hasZh && view === "zh" ? work.textZh : work.text;
+    // 中譯、白話、文言／現代中文原文要轉寫；外文原文（英、日、俄…）原樣顯示
+    var shown = showingZh || (view === "orig" && isZhLang(work.language)) ? tr(raw) : raw;
+    var props = [
+      ["作者", work.author], ["國別", work.country], ["年份", work.year],
+      ["語文", work.language], ["出處", work.source]
+    ];
     if (work.textZh) props.push(["譯文", work.zhLabel || "本站譯文"]);
     if (work.note) props.push(["說明", work.note]);
     var isRead = state.read[key] === true;
+    var zhLang = state.script === "hans" ? "zh-Hans" : "zh-Hant";
 
-    var head = [h("div", { class: "kind", text: KIND_LABEL[kind] }), h("h2", { text: work.title })];
-    if (work.titleZh && work.titleZh !== work.title) head.push(h("div", { class: "subtitle", text: work.titleZh }));
+    var head = [h("div", { class: "kind", text: kindLabel(kind) }), h("h2", { text: tr(work.title) })];
+    if (work.titleZh && work.titleZh !== work.title) head.push(h("div", { class: "subtitle", text: tr(work.titleZh) }));
     var sec = h("section", { id: ANCHORS[kind] }, [
       h("div", { class: "work-head" }, head),
       h("div", { class: "props" }, props.map(function (p) {
-        var val = /^https?:\/\//.test(p[1] || "")
+        var isUrl = /^https?:\/\//.test(p[1] || "");
+        var val = isUrl
           ? h("a", { href: p[1], target: "_blank", rel: "noopener noreferrer", text: p[1] })
-          : h("span", { text: p[1] });
-        return h("div", { class: "prop" }, [h("b", { text: p[0] }), val]);
+          : h("span", { text: tr(p[1]) });
+        return h("div", { class: "prop" }, [h("b", { text: tr(p[0]) }), val]);
       }))
     ]);
     if (hasZh) {
       sec.appendChild(h("div", { class: "row langrow" }, [
-        h("button", { type: "button", class: "btn" + (view === "zh" ? " on" : ""), text: "中譯",
+        h("button", { type: "button", class: "btn" + (view === "zh" ? " on" : ""), text: tr("中譯"),
           onclick: function () { state.langView[key] = "zh"; save(); renderWorks(); } }),
-        h("button", { type: "button", class: "btn" + (view === "orig" ? " on" : ""), text: work.origLabel || "原文",
+        h("button", { type: "button", class: "btn" + (view === "orig" ? " on" : ""), text: tr(work.origLabel || "原文"),
           onclick: function () { state.langView[key] = "orig"; save(); renderWorks(); } })
       ]));
     }
-    sec.appendChild(h("div", { class: "panel reading" + (kind === "poem" ? " poem" : ""), lang: view === "zh" ? "zh-Hant" : undefined, text: shown }));
+    var readingLang = (view === "zh" || isZhLang(work.language)) ? zhLang : undefined;
+    sec.appendChild(h("div", { class: "panel reading" + (kind === "poem" ? " poem" : ""), lang: readingLang, text: shown }));
     if (work.baihua) {
-      sec.appendChild(h("div", { class: "panel baihua" }, [h("strong", { text: "白話：" }), work.baihua]));
+      sec.appendChild(h("div", { class: "panel baihua", lang: zhLang }, [h("strong", { text: tr("白話：") }), tr(work.baihua)]));
     }
     sec.appendChild(h("button", {
       type: "button", class: "btn readbtn" + (isRead ? " on" : ""), "aria-pressed": isRead ? "true" : "false",
-      text: isRead ? "☑ 已讀完這篇（再按取消）" : "☐ 標記為已讀",
+      text: tr(isRead ? "☑ 已讀完這篇（再按取消）" : "☐ 標記為已讀"),
       onclick: function () { state.read[key] = !isRead; save(); renderWorks(); renderMetrics(); }
     }));
     return sec;
@@ -292,19 +386,19 @@
     var box = $("works");
     box.textContent = "";
     var panel = h("div", { class: "panel notready" }, [
-      h("h2", { text: "第 " + n + " 天的內容還在準備中" }),
-      h("p", { text: "目前已上線到第 " + state.ready + " 天，之後會分批新增。先回去讀前面的天數，或寫寫心得吧。" })
+      h("h2", { text: tr("第 " + n + " 天的內容還在準備中") }),
+      h("p", { text: tr("目前已上線到第 " + state.ready + " 天，之後會分批新增。先回去讀前面的天數，或寫寫心得吧。") })
     ]);
     box.appendChild(panel);
-    var back = h("button", { type: "button", class: "btn primary wide", text: "回到第 " + state.ready + " 天",
+    var back = h("button", { type: "button", class: "btn primary wide", text: tr("回到第 " + state.ready + " 天"),
       onclick: function () { showDay(Math.min(state.ready, n)); } });
     panel.appendChild(back);
     loadPlan(n).then(function (plan) {
       var e = planEntry(plan, n);
       if (!e || state.day !== n) return;
-      panel.insertBefore(h("p", { class: "label", text: "預定篇目：" }), back);
+      panel.insertBefore(h("p", { class: "label", text: tr("預定篇目：") }), back);
       panel.insertBefore(h("ul", { class: "planned" }, e.works.map(function (w) {
-        return h("li", { text: KIND_LABEL[w.type] + "｜" + (w.titleZh || w.title) + "　" + (w.authorZh || w.author) + "（" + w.country + "）" });
+        return h("li", { text: tr((KIND_LABEL[w.type] || w.type) + "｜" + (w.titleZh || w.title) + "　" + (w.authorZh || w.author) + "（" + w.country + "）") });
       })), back);
     });
   }
@@ -316,7 +410,7 @@
     if (entry && entry !== "missing") { draw(entry); return; }
     if (n > state.ready) { renderNotReady(n); return; }
     $("works").textContent = "";
-    $("works").appendChild(h("p", { class: "panel", text: "載入第 " + n + " 天……" }));
+    $("works").appendChild(h("p", { class: "panel", text: tr("載入第 " + n + " 天……") }));
     loadDay(n).then(function (d) {
       if (token !== renderToken) return;
       if (d === "missing") renderNotReady(n); else draw(d);
@@ -331,46 +425,47 @@
 
   function renderDayHeader() {
     var tn = todayNumber();
-    $("dayHeading").textContent = "第 " + state.day + " 天" + (state.day === tn ? "（今天）" : "");
-    $("dayDate").textContent = "對應日期：" + dateOfDay(state.day) + (state.day === tn ? "" : " · 今天是第 " + tn + " 天");
+    $("dayHeading").textContent = tr("第 " + state.day + " 天" + (state.day === tn ? "（今天）" : ""));
+    $("dayDate").textContent = tr("對應日期：" + dateOfDay(state.day) + (state.day === tn ? "" : " · 今天是第 " + tn + " 天"));
     $("goToday").hidden = state.day === tn;
-    $("goToday").textContent = "回到今天（第 " + tn + " 天）";
+    $("goToday").textContent = tr("回到今天（第 " + tn + " 天）");
     var sel = $("daySelect");
     var want = Math.min(state.ready, TOTAL_DAYS);
     var extra = state.day > want ? state.day : 0;
-    if (sel.getAttribute("data-n") !== want + ":" + extra) {
+    var selKey = want + ":" + extra + ":" + state.script;
+    if (sel.getAttribute("data-n") !== selKey) {
       sel.textContent = "";
       for (var d = 1; d <= want; d++) {
-        sel.appendChild(h("option", { value: String(d), text: "第 " + d + " 天" + (d === tn ? "（今天）" : "") + (isDayComplete(d) ? " ✓" : "") }));
+        sel.appendChild(h("option", { value: String(d), text: tr("第 " + d + " 天" + (d === tn ? "（今天）" : "") + (isDayComplete(d) ? " ✓" : "")) }));
       }
-      if (extra) sel.appendChild(h("option", { value: String(extra), text: "第 " + extra + " 天（準備中）" }));
-      sel.setAttribute("data-n", want + ":" + extra);
+      if (extra) sel.appendChild(h("option", { value: String(extra), text: tr("第 " + extra + " 天（準備中）") }));
+      sel.setAttribute("data-n", selKey);
     }
     sel.value = String(state.day);
-    $("notesHeading").textContent = "第 " + state.day + " 天的心得（" + state.notes.filter(function (n) { return n.day === state.day; }).length + "）";
-    $("eyebrow").textContent = "今天是第 " + tn + " 天 · 共 1000 天";
-    document.title = "第 " + state.day + " 天｜The Bradbury Challenge";
+    $("notesHeading").textContent = tr("第 " + state.day + " 天的心得（" + state.notes.filter(function (n) { return n.day === state.day; }).length + "）");
+    $("eyebrow").textContent = tr("今天是第 " + tn + " 天 · 共 1000 天");
+    document.title = tr("第 " + state.day + " 天") + "｜The Bradbury Challenge";
   }
 
   function renderNotes() {
     var box = $("noteTargets");
     box.textContent = "";
     ["day", "story", "poem", "essay"].forEach(function (k) {
-      box.appendChild(h("button", { type: "button", class: "btn" + (state.noteTarget === k ? " on" : ""), text: KIND_LABEL[k],
+      box.appendChild(h("button", { type: "button", class: "btn" + (state.noteTarget === k ? " on" : ""), text: kindLabel(k),
         onclick: function () { state.noteTarget = k; renderNotes(); } }));
     });
     var list = $("notesList");
     list.textContent = "";
     var mine = state.notes.filter(function (n) { return n.day === state.day; });
     if (!mine.length) {
-      list.appendChild(h("p", { class: "small", text: "還沒有心得，讀完就寫幾句吧。" }));
+      list.appendChild(h("p", { class: "small", text: tr("還沒有心得，讀完就寫幾句吧。") }));
       return;
     }
     mine.forEach(function (n) {
       list.appendChild(h("div", { class: "panel note" }, [
-        h("div", { class: "n-h", text: KIND_LABEL[n.work] + " · " + n.at }),
+        h("div", { class: "n-h", text: kindLabel(n.work) + " · " + n.at }),
         h("div", { class: "n-b", text: n.text }),
-        h("button", { type: "button", class: "btn", text: "刪除", onclick: function () {
+        h("button", { type: "button", class: "btn", text: tr("刪除"), onclick: function () {
           state.notes = state.notes.filter(function (x) { return x.id !== n.id; });
           save(); renderNotes(); renderMetrics(); renderDayHeader();
         } })
@@ -449,6 +544,8 @@
     $("fontDown").addEventListener("click", function () { state.fontStep = Math.max(0, state.fontStep - 1); save(); renderSettings(); });
     $("fontUp").addEventListener("click", function () { state.fontStep = Math.min(FONT_STEPS.length - 1, state.fontStep + 1); save(); renderSettings(); });
     $("fontReset").addEventListener("click", function () { state.fontStep = DEFAULT_FONT; save(); renderSettings(); });
+    $("scriptHant").addEventListener("click", function () { setScript("hant"); });
+    $("scriptHans").addEventListener("click", function () { setScript("hans"); });
     $("orderSeq").addEventListener("click", function () { chooseOrder("sequential"); });
     $("orderRand").addEventListener("click", function () { chooseOrder("random"); });
     $("randomOne").addEventListener("click", pickRandom);
@@ -473,8 +570,9 @@
     var sameDay = state.lastOpened === taipeiToday();
     state.day = sameDay && state.savedDay && state.savedDay >= 1 && state.savedDay <= Math.max(state.ready, tn) ? state.savedDay : tn;
     bind();
-    renderAll();
-    save();
+    var go = function () { renderAll(); save(); };
+    if (state.script === "hans") ensureConverter().then(go).catch(go);
+    else go();
   }
 
   getJSON("data/progress.json")

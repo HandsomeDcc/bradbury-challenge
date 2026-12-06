@@ -14,6 +14,9 @@ body { background:#fff; }
   font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei",sans-serif;
   font-size:17px; line-height:1.8;
 }
+#app[data-script="hans"] {
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif;
+}
 .wrap { max-width:680px; margin:0 auto; padding:28px 18px 36px; }
 h1 { margin:6px 0 8px; font-size:34px; line-height:1.25; font-weight:800; color:var(--fg); }
 h2 { color:var(--fg); }
