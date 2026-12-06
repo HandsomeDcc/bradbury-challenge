@@ -146,7 +146,7 @@
       var since = (!full && meta.lastPull) ? new Date(Date.parse(meta.lastPull) - PULL_OVERLAP_MS).toISOString() : null;
       var rows = await pullRows(since);
       var m = merge(rows, !since);
-      if (m.apply.length) BC.apply(m.apply);
+      if (m.apply.length) await BC.apply(m.apply);
       if (m.push.length) await pushItems(m.push);
       var newest = rows.reduce(function (a, r) { return !a || r.synced_at > a ? r.synced_at : a; }, "");
       if (newest && (!meta.lastPull || newest > meta.lastPull)) BC.meta().lastPull = newest;

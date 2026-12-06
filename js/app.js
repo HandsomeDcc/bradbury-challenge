@@ -587,12 +587,12 @@
     state.notes.sort(function (a, b) { return (parseInt(b.id, 10) || 0) - (parseInt(a.id, 10) || 0); });
     if (startChanged) state.day = todayNumber();
     var done = function () { save(); renderAll(); };
-    if (scriptChanged === "hans") {
-      ensureConverter().then(function () { state.script = "hans"; done(); }).catch(done);
-    } else {
-      if (scriptChanged === "hant") state.script = "hant";
-      done();
+    if (scriptChanged === "hans") {   // 回傳 Promise：畫面真的更新完才算同步完成
+      return ensureConverter().then(function () { state.script = "hans"; done(); }).catch(done);
     }
+    if (scriptChanged === "hant") state.script = "hant";
+    done();
+    return Promise.resolve();
   }
 
   var WORK_KEYS = ["day", "story", "poem", "essay"];
