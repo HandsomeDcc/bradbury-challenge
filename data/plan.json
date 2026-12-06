@@ -1310,7 +1310,7 @@
   },
   {
    "day": 25,
-   "status": "planned",
+   "status": "ready",
    "works": [
     {
      "id": "cur:56a1c18d",
@@ -1364,7 +1364,7 @@
   },
   {
    "day": 26,
-   "status": "planned",
+   "status": "ready",
    "works": [
     {
      "id": "cur:12a01cff",
@@ -1418,7 +1418,7 @@
   },
   {
    "day": 27,
-   "status": "planned",
+   "status": "ready",
    "works": [
     {
      "id": "cur:429b7234",
@@ -1472,7 +1472,7 @@
   },
   {
    "day": 28,
-   "status": "planned",
+   "status": "ready",
    "works": [
     {
      "id": "cur:713599ea",
@@ -1526,7 +1526,7 @@
   },
   {
    "day": 29,
-   "status": "planned",
+   "status": "ready",
    "works": [
     {
      "id": "cur:9676d482",
@@ -1580,7 +1580,7 @@
   },
   {
    "day": 30,
-   "status": "planned",
+   "status": "ready",
    "works": [
     {
      "id": "cur:7a0eaab8",
@@ -1748,7 +1748,7 @@
      "id": "wd:Q3549692",
      "type": "story",
      "title": "A Passion in the Desert",
-     "titleZh": "阿爾西的議員",
+     "titleZh": "沙漠裡的愛情",
      "author": "Honoré de Balzac",
      "authorZh": "",
      "country": "法國",
@@ -3562,7 +3562,7 @@
      "id": "wd:Q2693509",
      "type": "essay",
      "title": "The Genius of Christianity",
-     "titleZh": "基督教真谛",
+     "titleZh": "基督教真諦",
      "author": "François-Auguste-René de Chateaubriand",
      "authorZh": "",
      "country": "法國",

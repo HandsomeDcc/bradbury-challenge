@@ -1,7 +1,7 @@
 {
- "readyThrough": 24,
- "nextDay": 25,
+ "readyThrough": 30,
+ "nextDay": 31,
  "total": 1000,
  "batchSize": 30,
- "updated": "2026-12-06 14:18 GMT+8"
+ "updated": "2026-12-06 14:22 GMT+8"
 }
