@@ -39,6 +39,8 @@
   };
   var SYNC_PREFS = ["themeId", "fontStep", "script", "orderMode", "startDate"];
   var changeCb = null;
+  var editingId = "";    // 正在編輯的心得 id（不寫入 localStorage）
+  var editDraft = "";
   var dayCache = {};     // day -> {day, works} | "missing"
   var planCache = {};    // chunk -> {days:[...]}
   var renderToken = 0;
@@ -485,7 +487,59 @@
     document.title = tr("第 " + state.day + " 天") + "｜The Bradbury Challenge";
   }
 
+  function stashEditDraft() {
+    var box = $("editNoteBox");
+    if (box && editingId && box.getAttribute("data-note-id") === editingId) editDraft = box.value;
+  }
+  function closeEdit() { editingId = ""; editDraft = ""; }
+
+  function startEdit(n) {
+    stashEditDraft();
+    editingId = n.id;
+    editDraft = n.text;
+    renderNotes();
+    var ta = $("editNoteBox");
+    if (ta) {
+      ta.focus();
+      var len = ta.value.length;
+      try { ta.setSelectionRange(len, len); } catch (e) {}
+    }
+    var actions = document.querySelector(".note.editing .n-actions");
+    var bar = $("dayNav");
+    if (actions && bar) {
+      var need = actions.getBoundingClientRect().bottom - bar.getBoundingClientRect().top + 12;
+      if (need > 0) window.scrollBy(0, need);
+    }
+  }
+
+  function saveEdit() {
+    var box = $("editNoteBox");
+    var text = (box ? box.value : editDraft || "").trim();
+    if (!text) return;
+    var n = null;
+    state.notes.forEach(function (x) { if (x.id === editingId) n = x; });
+    if (!n) { closeEdit(); renderNotes(); return; }
+    if (text !== n.text) {
+      n.text = text;
+      n.editedAt = formatTaipei(new Date());
+      touch("n:" + n.id);
+      save();
+    }
+    closeEdit();
+    renderNotes(); renderMetrics(); renderDayHeader();
+  }
+
+  function deleteNote(n) {
+    if (editingId === n.id) closeEdit();
+    state.notes = state.notes.filter(function (x) { return x.id !== n.id; });
+    delete state.ts["n:" + n.id];
+    state.tomb[n.id] = Date.now(); state.sync.dirty["n:" + n.id] = state.tomb[n.id];
+    if (changeCb) window.setTimeout(changeCb, 0);
+    save(); renderNotes(); renderMetrics(); renderDayHeader();
+  }
+
   function renderNotes() {
+    stashEditDraft();
     var box = $("noteTargets");
     box.textContent = "";
     ["day", "story", "poem", "essay"].forEach(function (k) {
@@ -500,17 +554,32 @@
       return;
     }
     mine.forEach(function (n) {
-      list.appendChild(h("div", { class: "panel note" }, [
+      var kids = [
         h("div", { class: "n-h", text: kindLabel(n.work) + " · " + n.at }),
-        h("div", { class: "n-b", text: n.text }),
-        h("button", { type: "button", class: "btn", text: tr("刪除"), onclick: function () {
-          state.notes = state.notes.filter(function (x) { return x.id !== n.id; });
-          delete state.ts["n:" + n.id];
-          state.tomb[n.id] = Date.now(); state.sync.dirty["n:" + n.id] = state.tomb[n.id];
-          if (changeCb) window.setTimeout(changeCb, 0);
-          save(); renderNotes(); renderMetrics(); renderDayHeader();
-        } })
-      ]));
+        n.editedAt ? h("div", { class: "n-ed", text: tr("已編輯") + " · " + n.editedAt }) : null
+      ];
+      if (editingId === n.id) {
+        kids.push(
+          h("textarea", { id: "editNoteBox", class: "n-editbox", rows: "6", maxlength: "6000",
+            "data-note-id": n.id, "aria-label": tr("編輯心得內容") }),
+          h("div", { class: "n-actions" }, [
+            h("button", { type: "button", class: "btn primary n-save", text: tr("儲存修改"), onclick: saveEdit }),
+            h("button", { type: "button", class: "btn n-cancel", text: tr("取消"), onclick: function () { closeEdit(); renderNotes(); } })
+          ])
+        );
+        list.appendChild(h("div", { class: "panel note editing" }, kids));
+        var ta = $("editNoteBox");
+        if (ta) ta.value = editDraft;
+      } else {
+        kids.push(
+          h("div", { class: "n-b", text: n.text }),
+          h("div", { class: "n-actions" }, [
+            h("button", { type: "button", class: "btn n-edit", text: tr("編輯"), onclick: function () { startEdit(n); } }),
+            h("button", { type: "button", class: "btn n-del", text: tr("刪除"), onclick: function () { deleteNote(n); } })
+          ])
+        );
+        list.appendChild(h("div", { class: "panel note" }, kids));
+      }
     });
   }
 
@@ -530,7 +599,9 @@
   function syncItems() {
     var out = [];
     state.notes.forEach(function (n) {
-      out.push({ kind: "note", key: n.id, value: { day: n.day, work: n.work, text: n.text, at: n.at }, deleted: false, ts: state.ts["n:" + n.id] || 1 });
+      var val = { day: n.day, work: n.work, text: n.text, at: n.at };
+      if (n.editedAt) val.editedAt = n.editedAt;
+      out.push({ kind: "note", key: n.id, value: val, deleted: false, ts: state.ts["n:" + n.id] || 1 });
     });
     Object.keys(state.tomb).forEach(function (id) {
       out.push({ kind: "note", key: id, value: {}, deleted: true, ts: state.tomb[id] });
@@ -554,12 +625,15 @@
       if (it.kind === "note") {
         state.notes = state.notes.filter(function (n) { return n.id !== it.key; });
         if (it.deleted) {
+          if (editingId === it.key) closeEdit();
           state.tomb[it.key] = ts; delete state.ts[id];
         } else {
           var v = it.value || {};
           if (typeof v.text !== "string" || WORK_KEYS.indexOf(v.work) < 0) return;
           delete state.tomb[it.key];
-          state.notes.push({ id: it.key, day: Number(v.day) || 1, work: v.work, text: v.text, at: String(v.at || "") });
+          var note = { id: it.key, day: Number(v.day) || 1, work: v.work, text: v.text, at: String(v.at || "") };
+          if (typeof v.editedAt === "string" && v.editedAt) note.editedAt = v.editedAt;
+          state.notes.push(note);
           state.ts[id] = ts;
         }
       } else if (it.kind === "read") {
@@ -616,6 +690,7 @@
     meta: function () { return state.sync; },
     saveMeta: function () { save(); },
     wipe: function () {     // 登出／換帳號：清掉個人資料，保留閱讀設定
+      closeEdit();
       state.read = {}; state.notes = []; state.tomb = {}; state.ts = {};
       state.sync = { owner: "", dirty: {}, lastPull: "" };
       state.langView = {};

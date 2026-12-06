@@ -67,8 +67,11 @@ textarea { padding:14px; font-size:18px; line-height:1.7; resize:vertical; }
 .readbtn { width:100%; margin-top:14px; font-size:18px; }
 .note { margin-bottom:10px; }
 .note .n-h { font-size:16px; font-weight:800; }
+.note .n-ed { font-size:15px; font-weight:700; margin-top:2px; }
 .note .n-b { font-size:18px; line-height:1.75; white-space:pre-wrap; word-break:break-word; }
-.note .btn { margin-top:8px; min-height:44px; }
+.note .n-editbox { margin-top:8px; min-height:8em; }
+.note .n-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; scroll-margin-bottom:96px; }
+.note .n-actions .btn { margin-top:0; flex:1; min-width:120px; min-height:44px; }
 .lib { font-size:17px; line-height:1.85; }
 .lib p { margin:0 0 10px; }
 .lib ul { margin:0; padding-left:22px; }
