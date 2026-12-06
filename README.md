@@ -73,7 +73,7 @@ python3 scripts/add_batch.py todo --count 30     # 列出下一批 90 篇與原�
    - 密碼最短長度 8；關閉「Confirm email」（`mailer_autoconfirm: true`，註冊後立刻可用）；匿名登入關閉。
    - 洩漏密碼檢查（HIBP）需要 Pro 方案，免費版沒有。
 4. 備份：Dashboard → Database → Backups（免費版沒有每日備份）；也可以隨時匯出資料：`scripts/sb.sh query "select * from public.sync_items"`。使用者的資料同時留在各自瀏覽器，登入時會自動補回雲端。
-5. 保活：`.github/workflows/keepalive.yml`（若還沒啟用，範本在 `supabase/keepalive.workflow.yml`，複製到 `.github/workflows/` 即可；推送 workflow 檔需要 gh token 有 `workflow` 權限）每 3 天呼叫一次 `public.ping()`，避免免費專案閒置 1 週被暫停。被暫停時到 Dashboard 按 Restore 即可（資料保留）。注意：GitHub 對 60 天沒有任何 commit 的公開 repo 會自動停用排程工作流程；每週的內容更新 commit 會讓它保持啟用。
+5. 保活：`.github/workflows/keepalive.yml` 每 3 天（UTC 03:17，每月 1、4、7…31 日）呼叫一次 `public.ping()`，也可在 Actions 頁面或用 `gh workflow run keepalive.yml` 手動執行；只用公開的 publishable key（從 `js/config.js` 讀），不需要任何 repo secret。推送 workflow 檔需要 gh token 有 `workflow` 權限（`gh auth refresh -s workflow`）。目的是避免免費專案閒置 1 週被暫停。被暫停時到 Dashboard 按 Restore 即可（資料保留）。注意：GitHub 對 60 天沒有任何 commit 的公開 repo 會自動停用排程工作流程；每週的內容更新 commit 會讓它保持啟用。
 
 ### 限制
 

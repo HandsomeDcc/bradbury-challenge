@@ -1,4 +1,3 @@
-# PENDING INSTALL: copy this file to .github/workflows/keepalive.yml (pushing workflow files needs the gh token `workflow` scope).
 # Supabase free projects are paused after ~1 week without activity.
 # This job calls the public.ping() function (a harmless database read) every 3 days.
 # The URL and the publishable key are public by design (see js/config.js).
