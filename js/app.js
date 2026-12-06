@@ -2,6 +2,7 @@
   "use strict";
 
   var STORAGE_KEY = "bradbury-challenge-prototype-v1";
+  var TOTAL_DAYS = 1000;
   var THEMES = [
     { id: "paper", label: "白底黑字", bg: "#ffffff", fg: "#111111", border: "#6f6a62" },
     { id: "night", label: "黑底白字", bg: "#121212", fg: "#f4f4f4", border: "#9a9a9a" },
@@ -17,8 +18,9 @@
   var ANCHORS = { story: "w-story", poem: "w-poem", essay: "w-essay" };
 
   var state = {
-    days: [],
-    day: 1,
+    ready: 7,            // 已有完整內容的最後一天（data/progress.json）
+    day: 1,              // 正在看的那一天
+    startDate: "",       // 第 1 天的日期（台北時間 YYYY-MM-DD）
     read: {},
     notes: [],
     themeId: "paper",
@@ -30,15 +32,18 @@
     noteTarget: "day",
     persistOk: true
   };
+  var dayCache = {};     // day -> {day, works} | "missing"
+  var planCache = {};    // chunk -> {days:[...]}
+  var renderToken = 0;
 
   var $ = function (id) { return document.getElementById(id); };
 
   function h(tag, attrs, kids) {
     var el = document.createElement(tag);
     if (attrs) {
-      Object.keys(attrs).forEach(function (k) { if (attrs[k] === undefined) delete attrs[k]; });
       Object.keys(attrs).forEach(function (k) {
         var v = attrs[k];
+        if (v === undefined) return;
         if (k === "class") el.className = v;
         else if (k === "text") el.textContent = v;
         else if (k.slice(0, 2) === "on") el.addEventListener(k.slice(2), v);
@@ -53,16 +58,30 @@
     return el;
   }
 
+  function pad3(n) { return ("00" + n).slice(-3); }
   function readKey(day, kind) { return day + "-" + kind; }
   function isDayComplete(day) {
     return WORK_KINDS.every(function (k) { return state.read[readKey(day, k)] === true; });
   }
-  function dayNumbers() { return state.days.map(function (d) { return d.day; }); }
-  function currentEntry() {
-    for (var i = 0; i < state.days.length; i++) if (state.days[i].day === state.day) return state.days[i];
-    return state.days[0];
-  }
+  function availableDays() { var xs = []; for (var i = 1; i <= state.ready; i++) xs.push(i); return xs; }
 
+  /* ---------- 日期（一律以台北時間計算） ---------- */
+  function taipeiToday() {
+    var parts = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Taipei", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date());
+    var get = function (t) { return parts.filter(function (p) { return p.type === t; })[0].value; };
+    return get("year") + "-" + get("month") + "-" + get("day");
+  }
+  function validDate(s) { return typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s) && !isNaN(Date.parse(s + "T00:00:00Z")); }
+  function daysBetween(a, b) { return Math.round((Date.parse(b + "T00:00:00Z") - Date.parse(a + "T00:00:00Z")) / 86400000); }
+  function todayNumber() {
+    var n = daysBetween(state.startDate, taipeiToday()) + 1;
+    return Math.min(Math.max(n, 1), TOTAL_DAYS);
+  }
+  function dateOfDay(n) {
+    var t = Date.parse(state.startDate + "T00:00:00Z") + (n - 1) * 86400000;
+    var d = new Date(t);
+    return d.getUTCFullYear() + "/" + (d.getUTCMonth() + 1) + "/" + d.getUTCDate();
+  }
   function formatTaipei(date) {
     return new Intl.DateTimeFormat("zh-TW", {
       timeZone: "Asia/Taipei", year: "numeric", month: "2-digit", day: "2-digit",
@@ -83,33 +102,36 @@
     return xs;
   }
 
-  function validDeck(deck) {
+  // 隨機牌組只含已上線的天數；新內容上線時，把新天數洗進牌組後段。
+  function syncDeck(deck) {
     if (!Array.isArray(deck)) return [];
-    var ids = dayNumbers().sort(function (a, b) { return a - b; });
-    var sorted = deck.slice().sort(function (a, b) { return a - b; });
-    if (sorted.length !== ids.length) return [];
-    for (var i = 0; i < ids.length; i++) if (sorted[i] !== ids[i]) return [];
-    return deck;
+    var seen = {};
+    var kept = deck.filter(function (n) {
+      var ok = typeof n === "number" && n >= 1 && n <= state.ready && !seen[n];
+      seen[n] = true; return ok;
+    });
+    if (!kept.length) return [];
+    var missing = availableDays().filter(function (n) { return !seen[n]; });
+    return kept.concat(shuffle(missing));
   }
 
   function load() {
-    try {
-      var raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return;
-      var s = JSON.parse(raw) || {};
-      state.read = s.read || {};
-      state.notes = Array.isArray(s.reflections) ? s.reflections : [];
-      if (THEMES.some(function (t) { return t.id === s.themeId; })) state.themeId = s.themeId;
-      if (typeof s.fontStep === "number" && s.fontStep >= 0 && s.fontStep < FONT_STEPS.length) state.fontStep = s.fontStep;
-      if (s.orderMode === "random" || s.orderMode === "sequential") state.orderMode = s.orderMode;
-      state.deck = validDeck(s.deck);
-      if (state.deck.length) {
-        var idx = typeof s.deckIndex === "number" ? s.deckIndex : 0;
-        state.deckIndex = Math.min(Math.max(idx, 0), state.deck.length - 1);
-      }
-      state.langView = s.langView || {};
-      if (typeof s.day === "number" && dayNumbers().indexOf(s.day) >= 0) state.day = s.day;
-    } catch (e) { /* 無法讀取時使用預設值 */ }
+    var s = {};
+    try { s = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}") || {}; } catch (e) { s = {}; }
+    state.read = s.read || {};
+    state.notes = Array.isArray(s.reflections) ? s.reflections : [];
+    if (THEMES.some(function (t) { return t.id === s.themeId; })) state.themeId = s.themeId;
+    if (typeof s.fontStep === "number" && s.fontStep >= 0 && s.fontStep < FONT_STEPS.length) state.fontStep = s.fontStep;
+    if (s.orderMode === "random" || s.orderMode === "sequential") state.orderMode = s.orderMode;
+    state.deck = syncDeck(s.deck);
+    if (state.deck.length) {
+      var idx = typeof s.deckIndex === "number" ? s.deckIndex : 0;
+      state.deckIndex = Math.min(Math.max(idx, 0), state.deck.length - 1);
+    }
+    state.langView = s.langView || {};
+    state.startDate = validDate(s.startDate) ? s.startDate : taipeiToday();  // 預設：第一次打開的那天
+    state.lastOpened = s.lastOpened || "";
+    state.savedDay = typeof s.day === "number" ? s.day : null;
   }
 
   function save() {
@@ -117,12 +139,12 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify({
         read: state.read, reflections: state.notes, themeId: state.themeId, fontStep: state.fontStep,
         orderMode: state.orderMode, deck: state.deck, deckIndex: state.deckIndex,
-        langView: state.langView, day: state.day
+        langView: state.langView, day: state.day, startDate: state.startDate, lastOpened: taipeiToday()
       }));
       state.persistOk = true;
     } catch (e) { state.persistOk = false; }
     $("persistMsg").textContent = state.persistOk
-      ? "心得會儲存在這個瀏覽器裡。"
+      ? "心得與進度會儲存在這個瀏覽器裡。"
       : "目前環境無法儲存，重新整理後心得會消失。";
   }
 
@@ -133,10 +155,36 @@
     }, 60);
   }
 
+  /* ---------- 資料載入（每天一個檔案，用到才抓） ---------- */
+  function getJSON(url) {
+    return fetch(url, { cache: "no-cache" }).then(function (r) {
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.json();
+    });
+  }
+  function loadDay(n) {
+    if (dayCache[n]) return Promise.resolve(dayCache[n]);
+    if (n > state.ready) return Promise.resolve("missing");
+    return getJSON("data/days/" + pad3(n) + ".json")
+      .then(function (d) { dayCache[n] = d; return d; })
+      .catch(function () { return "missing"; });
+  }
+  function loadPlan(n) {
+    var c = Math.ceil(n / 100);
+    if (planCache[c]) return Promise.resolve(planCache[c]);
+    return getJSON("data/plan/" + ("0" + c).slice(-2) + ".json")
+      .then(function (p) { planCache[c] = p; return p; })
+      .catch(function () { return null; });
+  }
+  function planEntry(plan, n) {
+    if (!plan || !plan.days) return null;
+    for (var i = 0; i < plan.days.length; i++) if (plan.days[i].day === n) return plan.days[i];
+    return null;
+  }
+
   /* ---------- 渲染 ---------- */
   function renderSettings() {
-    var app = $("app");
-    app.setAttribute("data-theme", state.themeId);
+    $("app").setAttribute("data-theme", state.themeId);
     document.documentElement.style.setProperty("--fs", FONT_STEPS[state.fontStep] + "px");
     document.body.style.background = THEME_BAR[state.themeId];
     var meta = document.querySelector('meta[name="theme-color"]');
@@ -158,32 +206,33 @@
     $("fontLabel").textContent = "字級：" + FONT_STEPS[state.fontStep] + "px";
     $("fontDown").disabled = state.fontStep === 0;
     $("fontUp").disabled = state.fontStep === FONT_STEPS.length - 1;
-    var rnd = state.orderMode === "random" && state.deck.length > 0;
-    $("orderLabel").textContent = "每日順序：" + (rnd ? "隨機順序 · 第 " + (state.deckIndex + 1) + " / " + state.deck.length + " 篇" : "依序");
+    var rnd = isRandom();
+    $("orderLabel").textContent = "每日順序：" + (rnd ? "隨機順序 · 第 " + (state.deckIndex + 1) + " / " + state.deck.length + " 篇（只在已上線的天數裡抽）" : "依序");
     $("orderSeq").className = "btn" + (state.orderMode === "sequential" ? " on" : "");
     $("orderRand").className = "btn" + (state.orderMode === "random" ? " on" : "");
+    $("startDate").value = state.startDate;
+    $("startInfo").textContent = "第 1 天 = " + state.startDate.replace(/-/g, "/") + "。今天是第 " + todayNumber() + " 天（台北時間）。";
     updateNav();
   }
 
+  function isRandom() { return state.orderMode === "random" && state.deck.length > 0; }
+
   function updateNav() {
-    var rnd = state.orderMode === "random" && state.deck.length > 0;
-    var first = state.days.length ? state.days[0].day : 1;
-    var last = state.days.length ? state.days[state.days.length - 1].day : 1;
-    $("prev").disabled = rnd ? state.deckIndex === 0 : state.day <= first;
-    $("next").disabled = rnd ? false : state.day >= last;
+    var rnd = isRandom();
+    $("prev").disabled = rnd ? state.deckIndex === 0 : state.day <= 1;
+    $("next").disabled = rnd ? false : state.day >= Math.min(state.ready, TOTAL_DAYS);
   }
 
   function renderMetrics() {
     var today = WORK_KINDS.filter(function (k) { return state.read[readKey(state.day, k)] === true; }).length;
-    var completed = state.days.filter(function (d) { return isDayComplete(d.day); }).length;
+    var completed = 0;
+    for (var d = 1; d <= TOTAL_DAYS; d++) if (isDayComplete(d)) completed++;
     var streak = 0;
-    for (var i = 0; i < state.days.length; i++) {
-      if (isDayComplete(state.days[i].day)) streak++; else break;
-    }
+    for (var i = todayNumber(); i >= 1; i--) { if (isDayComplete(i)) streak++; else if (i !== todayNumber()) break; }
     var items = [
-      ["今日已讀", today + " / 3"],
+      ["這天已讀", today + " / 3"],
+      ["總進度", completed + " / " + TOTAL_DAYS],
       ["連續完成", streak + " 天"],
-      ["完成天數", completed + " / " + state.days.length],
       ["我的心得", state.notes.length + " 則"]
     ];
     var box = $("metrics");
@@ -193,6 +242,9 @@
         h("div", { class: "m-l", text: m[0] }), h("div", { class: "m-v", text: m[1] })
       ]));
     });
+    var pct = Math.round(completed / TOTAL_DAYS * 1000) / 10;
+    $("progressBar").style.width = Math.max(pct, completed ? 1 : 0) + "%";
+    $("progressText").textContent = "1000 天挑戰：已完成 " + completed + " 天（" + pct + "%）· 目前已上線第 1–" + state.ready + " 天";
   }
 
   function renderWork(work, kind) {
@@ -205,13 +257,15 @@
     if (work.note) props.push(["說明", work.note]);
     var isRead = state.read[key] === true;
 
+    var head = [h("div", { class: "kind", text: KIND_LABEL[kind] }), h("h2", { text: work.title })];
+    if (work.titleZh && work.titleZh !== work.title) head.push(h("div", { class: "subtitle", text: work.titleZh }));
     var sec = h("section", { id: ANCHORS[kind] }, [
-      h("div", { class: "work-head" }, [
-        h("div", { class: "kind", text: KIND_LABEL[kind] }),
-        h("h2", { text: work.title })
-      ]),
+      h("div", { class: "work-head" }, head),
       h("div", { class: "props" }, props.map(function (p) {
-        return h("div", { class: "prop" }, [h("b", { text: p[0] }), h("span", { text: p[1] })]);
+        var val = /^https?:\/\//.test(p[1] || "")
+          ? h("a", { href: p[1], target: "_blank", rel: "noopener noreferrer", text: p[1] })
+          : h("span", { text: p[1] });
+        return h("div", { class: "prop" }, [h("b", { text: p[0] }), val]);
       }))
     ]);
     if (hasZh) {
@@ -234,26 +288,67 @@
     return sec;
   }
 
-  function renderWorks() {
-    var entry = currentEntry();
+  function renderNotReady(n) {
     var box = $("works");
     box.textContent = "";
-    WORK_KINDS.forEach(function (kind, i) { box.appendChild(renderWork(entry.works[i], kind)); });
+    var panel = h("div", { class: "panel notready" }, [
+      h("h2", { text: "第 " + n + " 天的內容還在準備中" }),
+      h("p", { text: "目前已上線到第 " + state.ready + " 天，每週會再新增一批。先回去讀前面的天數，或寫寫心得吧。" })
+    ]);
+    box.appendChild(panel);
+    var back = h("button", { type: "button", class: "btn primary wide", text: "回到第 " + state.ready + " 天",
+      onclick: function () { showDay(Math.min(state.ready, n)); } });
+    panel.appendChild(back);
+    loadPlan(n).then(function (plan) {
+      var e = planEntry(plan, n);
+      if (!e || state.day !== n) return;
+      panel.insertBefore(h("p", { class: "label", text: "預定篇目：" }), back);
+      panel.insertBefore(h("ul", { class: "planned" }, e.works.map(function (w) {
+        return h("li", { text: KIND_LABEL[w.type] + "｜" + (w.titleZh || w.title) + "　" + (w.authorZh || w.author) + "（" + w.country + "）" });
+      })), back);
+    });
+  }
+
+  function renderWorks() {
+    var n = state.day;
+    var token = ++renderToken;
+    var entry = dayCache[n];
+    if (entry && entry !== "missing") { draw(entry); return; }
+    if (n > state.ready) { renderNotReady(n); return; }
+    $("works").textContent = "";
+    $("works").appendChild(h("p", { class: "panel", text: "載入第 " + n + " 天……" }));
+    loadDay(n).then(function (d) {
+      if (token !== renderToken) return;
+      if (d === "missing") renderNotReady(n); else draw(d);
+    });
+    function draw(d) {
+      var box = $("works");
+      box.textContent = "";
+      WORK_KINDS.forEach(function (kind, i) { box.appendChild(renderWork(d.works[i], kind)); });
+      if (n + 1 <= state.ready) loadDay(n + 1);  // 預先載入下一天
+    }
   }
 
   function renderDayHeader() {
-    $("dayHeading").textContent = "第 " + state.day + " 天";
+    var tn = todayNumber();
+    $("dayHeading").textContent = "第 " + state.day + " 天" + (state.day === tn ? "（今天）" : "");
+    $("dayDate").textContent = "對應日期：" + dateOfDay(state.day) + (state.day === tn ? "" : " · 今天是第 " + tn + " 天");
+    $("goToday").hidden = state.day === tn;
+    $("goToday").textContent = "回到今天（第 " + tn + " 天）";
     var sel = $("daySelect");
-    if (sel.options.length !== state.days.length) {
+    var want = Math.min(state.ready, TOTAL_DAYS);
+    var extra = state.day > want ? state.day : 0;
+    if (sel.getAttribute("data-n") !== want + ":" + extra) {
       sel.textContent = "";
-      state.days.forEach(function (d) {
-        sel.appendChild(h("option", { value: String(d.day), text: "第 " + d.day + " 天　" + d.works[0].title }));
-      });
+      for (var d = 1; d <= want; d++) {
+        sel.appendChild(h("option", { value: String(d), text: "第 " + d + " 天" + (d === tn ? "（今天）" : "") + (isDayComplete(d) ? " ✓" : "") }));
+      }
+      if (extra) sel.appendChild(h("option", { value: String(extra), text: "第 " + extra + " 天（準備中）" }));
+      sel.setAttribute("data-n", want + ":" + extra);
     }
     sel.value = String(state.day);
     $("notesHeading").textContent = "第 " + state.day + " 天的心得（" + state.notes.filter(function (n) { return n.day === state.day; }).length + "）";
-    $("eyebrow").textContent = "模擬版 · 樣篇 " + state.days.length + " 天";
-    $("libLine").textContent = "正式版需要 1000 組、共 3000 篇不重複的作品。目前這個模擬版只放 " + state.days.length + " 天、" + state.days.length * 3 + " 篇。";
+    $("eyebrow").textContent = "今天是第 " + tn + " 天 · 共 1000 天";
     document.title = "第 " + state.day + " 天｜The Bradbury Challenge";
   }
 
@@ -292,34 +387,31 @@
     state.day = n; save(); renderAll(); scrollToId("works-top");
   }
   function jumpToDay(n) {
-    if (state.orderMode === "random" && state.deck.length) {
+    if (isRandom()) {
       var f = state.deck.indexOf(n);
       if (f >= 0) state.deckIndex = f;
     }
     showDay(n);
   }
-  function rnd() { return state.orderMode === "random" && state.deck.length > 0; }
   function goPrev() {
-    if (rnd()) {
+    if (isRandom()) {
       if (state.deckIndex > 0) { state.deckIndex--; showDay(state.deck[state.deckIndex]); }
       return;
     }
-    var i = dayNumbers().indexOf(state.day);
-    if (i > 0) showDay(state.days[i - 1].day);
+    if (state.day > 1) showDay(Math.min(state.day - 1, state.ready));
   }
   function goNext() {
-    if (rnd()) {
+    if (isRandom()) {
       if (state.deckIndex < state.deck.length - 1) { state.deckIndex++; showDay(state.deck[state.deckIndex]); return; }
-      state.deck = shuffle(dayNumbers(), state.day); state.deckIndex = 0; showDay(state.deck[0]);
+      state.deck = shuffle(availableDays(), state.day); state.deckIndex = 0; showDay(state.deck[0]);
       return;
     }
-    var i = dayNumbers().indexOf(state.day);
-    if (i < state.days.length - 1) showDay(state.days[i + 1].day);
+    if (state.day < state.ready) showDay(state.day + 1);
   }
   function pickRandom() {
-    if (!rnd() || state.deckIndex >= state.deck.length - 1) {
+    if (!isRandom() || state.deckIndex >= state.deck.length - 1) {
       state.orderMode = "random";
-      state.deck = shuffle(dayNumbers(), state.day);
+      state.deck = shuffle(availableDays(), state.day);
       state.deckIndex = 0;
       showDay(state.deck[0]);
       return;
@@ -330,11 +422,19 @@
   function chooseOrder(mode) {
     state.orderMode = mode;
     if (mode === "random" && state.deck.length === 0) {
-      var rest = shuffle(dayNumbers()).filter(function (n) { return n !== state.day; });
-      state.deck = [state.day].concat(rest);
+      var cur = state.day <= state.ready ? state.day : null;
+      var rest = shuffle(availableDays()).filter(function (n) { return n !== cur; });
+      state.deck = cur ? [cur].concat(rest) : rest;
       state.deckIndex = 0;
     }
     save(); renderSettings();
+  }
+  function setStartDate(v) {
+    if (!validDate(v)) return;
+    if (daysBetween(v, taipeiToday()) < 0) v = taipeiToday();   // 第 1 天不能在未來
+    state.startDate = v;
+    state.day = todayNumber();
+    save(); renderAll();
   }
   function saveNote() {
     var box = $("noteBox");
@@ -353,6 +453,9 @@
     $("orderRand").addEventListener("click", function () { chooseOrder("random"); });
     $("randomOne").addEventListener("click", pickRandom);
     $("daySelect").addEventListener("change", function (e) { jumpToDay(Number(e.target.value)); });
+    $("startDate").addEventListener("change", function (e) { setStartDate(e.target.value); });
+    $("startToday").addEventListener("click", function () { setStartDate(taipeiToday()); });
+    $("goToday").addEventListener("click", function () { state.orderMode = "sequential"; jumpToDay(todayNumber()); });
     $("prev").addEventListener("click", goPrev);
     $("next").addEventListener("click", goNext);
     $("saveNote").addEventListener("click", saveNote);
@@ -361,22 +464,20 @@
     });
   }
 
-  function start(data) {
-    state.days = (data.days || []).slice().sort(function (a, b) { return a.day - b.day; });
-    if (!state.days.length) throw new Error("no days");
-    state.day = state.days[0].day;
+  function start(progress) {
+    var r = Number(progress && progress.readyThrough);
+    state.ready = r >= 1 ? Math.min(r, TOTAL_DAYS) : 7;
     load();
+    // 每天第一次打開時跳到「今天」；同一天內重新整理則停在上次看的那天
+    var tn = todayNumber();
+    var sameDay = state.lastOpened === taipeiToday();
+    state.day = sameDay && state.savedDay && state.savedDay >= 1 && state.savedDay <= Math.max(state.ready, tn) ? state.savedDay : tn;
     bind();
     renderAll();
     save();
   }
 
-  fetch("data/works.json")
-    .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+  getJSON("data/progress.json")
     .then(start)
-    .catch(function () {
-      var w = $("works");
-      w.textContent = "";
-      w.appendChild(h("p", { class: "panel", text: "無法載入作品資料（data/works.json）。請透過網址開啟，不要直接開啟檔案。" }));
-    });
+    .catch(function () { start({ readyThrough: 7 }); });
 })();

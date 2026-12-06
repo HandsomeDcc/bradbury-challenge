@@ -27,7 +27,7 @@
 <body>
 <div id="app" data-theme="paper">
   <main class="wrap" id="main">
-    <p class="eyebrow" id="eyebrow">模擬版</p>
+    <p class="eyebrow" id="eyebrow">共 1000 天</p>
     <h1>The Bradbury Challenge</h1>
     <p class="lead">每天一篇短篇小說、一首詩、一篇散文。1000 天不重複，取自世界各國。</p>
 
@@ -46,8 +46,19 @@
       <button type="button" class="btn" id="orderRand">隨機順序</button>
       <button type="button" class="btn" id="randomOne">🎲 隨機一篇</button>
     </div>
+    <label class="label block" for="startDate">開始日期（第 1 天）</label>
+    <div class="row">
+      <input type="date" id="startDate" class="dateinput">
+      <button type="button" class="btn" id="startToday">從今天重新開始</button>
+    </div>
+    <p class="small" id="startInfo"></p>
+
+    <div class="progress" aria-hidden="true"><div class="progress-bar" id="progressBar"></div></div>
+    <p class="small" id="progressText"></p>
 
     <h2 class="sect" id="dayHeading">第 1 天</h2>
+    <p class="small daydate" id="dayDate"></p>
+    <button type="button" class="btn wide" id="goToday" hidden>回到今天</button>
     <label class="label first" for="daySelect">選擇日期</label>
     <select id="daySelect"></select>
     <div class="metrics" id="metrics"></div>
@@ -73,22 +84,23 @@
       <div id="notesList"></div>
     </section>
 
-    <h2 class="sect">1000 天片庫怎麼做</h2>
+    <h2 class="sect">關於這 1000 天</h2>
     <div class="panel lib">
-      <p id="libLine">正式版需要 1000 組、共 3000 篇不重複的作品。</p>
+      <p>總表共 1000 天、3000 篇不重複的公有領域作品，涵蓋 50 多種語言、160 多個國家與地區、從古代到 20 世紀前半。</p>
       <ul>
-        <li>全部使用公有領域作品，以維基文庫、古騰堡計畫為來源。</li>
-        <li>外文作品優先用公有領域中譯；沒有的，由本站譯文並明確標示。</li>
-        <li>每篇有唯一編號，抽過就標記，用完才重洗，不會重複。</li>
-        <li>涵蓋各國、各時代，每天附作者、年份、出處。</li>
+        <li>第幾天依你的開始日期計算（預設是第一次打開的那天），可在上方「閱讀設定」修改。</li>
+        <li>內容每週新增一批；還沒上線的天數會先顯示預定篇目。</li>
+        <li>外文作品附繁體中文：有可查證的公版中譯就用，沒有則標示「本站譯文」。文言文附白話。</li>
+        <li>完整篇目總表：<a href="data/plan.json" target="_blank" rel="noopener noreferrer">data/plan.json</a></li>
       </ul>
     </div>
     <p class="small">來源：
       <a href="https://zh.wikisource.org" target="_blank" rel="noopener noreferrer">中文維基文庫</a>、
       <a href="https://en.wikisource.org" target="_blank" rel="noopener noreferrer">英文維基文庫</a>、
-      <a href="https://www.gutenberg.org" target="_blank" rel="noopener noreferrer">古騰堡計畫</a>
+      <a href="https://www.gutenberg.org" target="_blank" rel="noopener noreferrer">古騰堡計畫</a>、
+      <a href="https://www.aozora.gr.jp" target="_blank" rel="noopener noreferrer">青空文庫</a>
     </p>
-    <p class="small">模擬版僅供預覽。儲存時間以台北時間（GMT+8）顯示。</p>
+    <p class="small">日期與儲存時間都以台北時間（GMT+8）計算。</p>
   </main>
   <nav class="bar" aria-label="前後天">
     <button type="button" class="btn" id="prev">‹ 上一天</button>
