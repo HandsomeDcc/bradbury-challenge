@@ -293,7 +293,7 @@
     box.textContent = "";
     var panel = h("div", { class: "panel notready" }, [
       h("h2", { text: "第 " + n + " 天的內容還在準備中" }),
-      h("p", { text: "目前已上線到第 " + state.ready + " 天，每週會再新增一批。先回去讀前面的天數，或寫寫心得吧。" })
+      h("p", { text: "目前已上線到第 " + state.ready + " 天，之後會分批新增。先回去讀前面的天數，或寫寫心得吧。" })
     ]);
     box.appendChild(panel);
     var back = h("button", { type: "button", class: "btn primary wide", text: "回到第 " + state.ready + " 天",
