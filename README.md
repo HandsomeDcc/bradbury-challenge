@@ -2,7 +2,7 @@
 
 每天一篇短篇小說、一首詩、一篇散文，連續 1000 天、3000 篇不重複，來自世界各地的公有領域作品；外文作品都附繁體中文譯文，文言作品附白話翻譯。純靜態網站（HTML / CSS / JS），沒有建置步驟。
 
-- 網站：https://handsomedcc.github.io/bradbury-challenge/
+- 網站（主要）：https://bradbury1000.netlify.app/ （Netlify，從 main 自動部署）；備援：https://handsomedcc.github.io/bradbury-challenge/ （GitHub Pages）。程式碼不寫死網址，登入／重設密碼的轉址一律用目前網站的 origin。
 - 本機預覽：`python3 -m http.server`，再開 http://localhost:8000/（要讀 JSON，不能直接雙擊 index.html）
 
 ## 怎麼運作
@@ -88,7 +88,7 @@ python3 scripts/add_batch.py todo --count 30     # 列出下一批 90 篇與原�
 1. 建 Supabase 專案（免費即可），把專案網址與 publishable key 填進 `js/config.js`。
 2. 執行 `scripts/sb.sh sql supabase/schema.sql`（需要 `SUPABASE_ACCESS_TOKEN` 與 `SUPABASE_PROJECT_REF`；也可以把 schema.sql 貼進 Dashboard 的 SQL Editor）。
 3. Auth 設定（Dashboard → Authentication，或 Management API `PATCH /v1/projects/{ref}/config/auth`）：
-   - Site URL：`https://handsomedcc.github.io/bradbury-challenge/`；Redirect URLs 加入同一個網址（含 `**`）。
+   - Site URL：`https://bradbury1000.netlify.app`；Redirect URLs 加入 `https://bradbury1000.netlify.app/` 與 `/**`，並保留 github.io 備援網址（含 `**`）。可一行設定：`scripts/sb.sh auth-urls https://bradbury1000.netlify.app https://handsomedcc.github.io/bradbury-challenge`。
    - 密碼最短長度 8；關閉「Confirm email」（`mailer_autoconfirm: true`，註冊後立刻可用）；匿名登入關閉。
    - 洩漏密碼檢查（HIBP）需要 Pro 方案，免費版沒有。
 4. 備份：Dashboard → Database → Backups（免費版沒有每日備份）；也可以隨時匯出資料：`scripts/sb.sh query "select * from public.sync_items"`。使用者的資料同時留在各自瀏覽器，登入時會自動補回雲端。
