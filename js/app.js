@@ -30,6 +30,7 @@
     deckIndex: 0,
     langView: {},
     noteTarget: "day",
+    pick: null,           // 這個帳號／瀏覽器的專屬抽選種子 {seed, legacy}
     persistOk: true,
     script: "hant",       // hant 繁體（預設）| hans 簡體
     ts: {},               // 每個可同步項目的最後修改時間（毫秒）："n:<id>"、"r:<day>-<kind>"、"p:<設定名>"
@@ -41,7 +42,10 @@
   var changeCb = null;
   var editingId = "";    // 正在編輯的心得 id（不寫入 localStorage）
   var editDraft = "";
-  var dayCache = {};     // day -> {day, works} | "missing"
+  var dayCache = {};     // 內容池編號 -> data/days/NNN.json | "missing"
+  var viewCache = {};    // 這個使用者的第 N 天 -> {day, refs, works}
+  var permCache = {};
+  var noteLoading = {};
   var planCache = {};    // chunk -> {days:[...]}
   var renderToken = 0;
 
@@ -224,7 +228,112 @@
   }
 
 
+  /* ---------- 每個使用者各自的隨機抽選（小說、詩、散文各自獨立） ----------
+     內容池 = data/days/NNN.json：第 NNN 個檔案的小說／詩／散文，各是這三個池子的第 NNN 篇。
+     使用者的第 N 天：每一類各自用「使用者種子」把池子每 30 篇（一批）洗牌，第 N 天取該批洗牌後的第 N 位。
+     洗牌只由種子決定，所以同一個帳號在任何裝置結果相同，且新批次上線不會改變已出現過的天數。
+     legacy = L：第 1–L 天維持舊的全站順序（第 N 天＝池中第 N 篇），讓舊使用者已讀過的天數不變。 */
+  var POOL_BLOCK = 30;
+  function genSeed() {
+    var hex = "";
+    try {
+      var a = new Uint8Array(16);
+      (window.crypto || window.msCrypto).getRandomValues(a);
+      for (var i = 0; i < a.length; i++) hex += ("0" + a[i].toString(16)).slice(-2);
+    } catch (e) {
+      for (var j = 0; j < 32; j++) hex += Math.floor(Math.random() * 16).toString(16);
+    }
+    return hex;
+  }
+  function validPick(p) {
+    return !!p && typeof p === "object" && typeof p.seed === "string" && /^[0-9a-f]{16,64}$/.test(p.seed) &&
+      typeof p.legacy === "number" && p.legacy >= 0 && p.legacy <= TOTAL_DAYS && Math.floor(p.legacy) === p.legacy;
+  }
+  function newPick(legacy) { return { seed: genSeed(), legacy: legacy || 0 }; }
+  function rngFrom(str) {   // xmur3 雜湊 + sfc32，確定性的小型亂數
+    var hh = 1779033703 ^ str.length;
+    for (var i = 0; i < str.length; i++) { hh = Math.imul(hh ^ str.charCodeAt(i), 3432918353); hh = (hh << 13) | (hh >>> 19); }
+    function next() { hh = Math.imul(hh ^ (hh >>> 16), 2246822507); hh = Math.imul(hh ^ (hh >>> 13), 3266489909); return (hh ^= hh >>> 16) >>> 0; }
+    var a = next(), b = next(), c = next(), d = next();
+    return function () {
+      a >>>= 0; b >>>= 0; c >>>= 0; d >>>= 0;
+      var r = (a + b) | 0; a = b ^ (b >>> 9); b = (c + (c << 3)) | 0; c = (c << 21) | (c >>> 11); d = (d + 1) | 0;
+      r = (r + d) | 0; c = (c + r) | 0;
+      return (r >>> 0) / 4294967296;
+    };
+  }
+  function blockPerm(kind, b) {
+    var key = state.pick.seed + ":" + state.pick.legacy + ":" + kind + ":" + b;
+    if (permCache[key]) return permCache[key];
+    var lo = (b - 1) * POOL_BLOCK + 1, hi = Math.min(b * POOL_BLOCK, TOTAL_DAYS);
+    var start = Math.max(lo, state.pick.legacy + 1);
+    var items = [];
+    for (var i = start; i <= hi; i++) items.push(i);
+    var rnd = rngFrom(state.pick.seed + "|" + kind + "|" + b);
+    for (var k = items.length - 1; k > 0; k--) {
+      var j = Math.floor(rnd() * (k + 1)); var tmp = items[k]; items[k] = items[j]; items[j] = tmp;
+    }
+    var map = {};
+    for (var q = 0; q < items.length; q++) map[start + q] = items[q];
+    permCache[key] = map;
+    return map;
+  }
+  function pickIndex(kind, day) {
+    day = Math.min(Math.max(Math.floor(day) || 1, 1), TOTAL_DAYS);
+    if (day <= state.pick.legacy) return day;
+    return blockPerm(kind, Math.ceil(day / POOL_BLOCK))[day];
+  }
+  function pickDay(day) {
+    var out = {};
+    WORK_KINDS.forEach(function (k) { out[k] = pickIndex(k, day); });
+    return out;
+  }
+  function workOf(entry, kind) {
+    if (!entry || entry === "missing" || !entry.works) return null;
+    for (var i = 0; i < entry.works.length; i++) if (entry.works[i].kind === kind) return entry.works[i];
+    return null;
+  }
+  // 舊資料的「足跡」：開過網站、有已讀或心得，就把到今天為止的天數留在舊的全站順序
+  function initialLegacy(s) {
+    var foot = !!s.lastOpened || state.notes.length > 0 || Object.keys(state.read).length > 0;
+    if (!foot) return 0;
+    var top = Math.max(todayNumber(), typeof s.day === "number" ? s.day : 0, maxFootDay());
+    return Math.min(state.ready, top, TOTAL_DAYS);
+  }
+  function maxFootDay() {
+    var m = 0;
+    Object.keys(state.read).forEach(function (k) { if (state.read[k]) m = Math.max(m, parseInt(k, 10) || 0); });
+    state.notes.forEach(function (n) { m = Math.max(m, Number(n.day) || 0); });
+    return m;
+  }
+  // 帳號雲端有舊資料卻還沒有種子（舊帳號第一次在新裝置登入）：沿用舊順序到今天
+  function adoptLegacyFromCloud(rows) {
+    var foot = 0, any = false;
+    (rows || []).forEach(function (r) {
+      if (r.deleted) return;
+      if (r.kind === "read" && r.value && r.value.v) { any = true; foot = Math.max(foot, parseInt(r.key, 10) || 0); }
+      if (r.kind === "note" && r.value) { any = true; foot = Math.max(foot, Number(r.value.day) || 0); }
+    });
+    if (!any) return false;
+    var want = Math.min(state.ready, Math.max(foot, todayNumber()), TOTAL_DAYS);
+    if (want > state.pick.legacy) {
+      state.pick = { seed: state.pick.seed, legacy: want };
+      viewCache = {}; save(); renderAll();
+      return true;
+    }
+    return false;
+  }
+
   function newNoteId() { return Date.now() + "-" + Math.random().toString(36).slice(2, 6); }
+
+  // 心得對應的作品：ref＝內容池編號，wid＝作品代碼，title／titleZh＝當時的篇名（舊心得沒有，顯示時用第 N 天的舊全站順序補上）
+  function copyRef(from, to) {
+    var r = Number(from.ref);
+    if (r >= 1 && r <= TOTAL_DAYS && Math.floor(r) === r) to.ref = r;
+    ["wid", "title", "titleZh"].forEach(function (k) {
+      if (typeof from[k] === "string" && from[k] && from[k].length <= 300) to[k] = from[k];
+    });
+  }
 
   function normalizeNotes(list) {
     var out = [], migrated = [], seen = {};
@@ -244,6 +353,7 @@
       var at = n.at != null ? String(n.at) : "";
       var note = { id: id, day: day, work: work, text: text, at: at };
       if (typeof n.editedAt === "string" && n.editedAt) note.editedAt = n.editedAt;
+      copyRef(n, note);
       var changed = String(n.id) !== id || Number(n.day) !== day || n.work !== work || n.text !== text;
       if (changed) migrated.push(note);
       out.push(note);
@@ -335,7 +445,8 @@
     state.startDate = validDate(s.startDate) ? s.startDate : taipeiToday();  // 預設：第一次打開的那天
     state.lastOpened = s.lastOpened || "";
     state.savedDay = typeof s.day === "number" ? s.day : null;
-    if (norm.migrated.length) save();
+    state.pick = validPick(s.pick) ? { seed: s.pick.seed, legacy: s.pick.legacy } : newPick(initialLegacy(s));
+    if (norm.migrated.length || !validPick(s.pick)) save();
   }
 
   function save() {
@@ -344,7 +455,7 @@
         read: state.read, reflections: state.notes, themeId: state.themeId, fontStep: state.fontStep,
         script: state.script, ts: state.ts, tomb: state.tomb, sync: state.sync,
         orderMode: state.orderMode, deck: state.deck, deckIndex: state.deckIndex,
-        langView: state.langView, day: state.day, startDate: state.startDate, lastOpened: taipeiToday()
+        langView: state.langView, day: state.day, startDate: state.startDate, lastOpened: taipeiToday(), pick: state.pick
       }));
       state.persistOk = true;
     } catch (e) { state.persistOk = false; }
@@ -387,6 +498,21 @@
     return getJSON("data/days/" + pad3(n) + ".json")
       .then(function (d) { dayCache[n] = d; return d; })
       .catch(function () { return "missing"; });
+  }
+  function viewKey(n) { return state.pick.seed + ":" + state.pick.legacy + ":" + n; }
+  function loadUserDay(n) {
+    var vk = viewKey(n);
+    if (viewCache[vk]) return Promise.resolve(viewCache[vk]);
+    if (n < 1 || n > state.ready) return Promise.resolve("missing");
+    var refs = pickDay(n);
+    return Promise.all(WORK_KINDS.map(function (k) {
+      return loadDay(refs[k]).then(function (d) { return workOf(d, k); });
+    })).then(function (ws) {
+      if (ws.some(function (w) { return !w; })) return "missing";
+      var v = { day: n, refs: refs, works: ws };
+      viewCache[vk] = v;
+      return v;
+    });
   }
   function loadPlan(n) {
     var c = Math.ceil(n / 100);
@@ -531,11 +657,19 @@
     var back = h("button", { type: "button", class: "btn primary wide", text: tr("回到第 " + state.ready + " 天"),
       onclick: function () { showDay(Math.min(state.ready, n)); } });
     panel.appendChild(back);
-    loadPlan(n).then(function (plan) {
-      var e = planEntry(plan, n);
-      if (!e || state.day !== n) return;
+    var refs = pickDay(Math.min(Math.max(n, 1), TOTAL_DAYS));
+    Promise.all(WORK_KINDS.map(function (k) {
+      return loadPlan(refs[k]).then(function (plan) {
+        var e = planEntry(plan, refs[k]);
+        if (!e) return null;
+        for (var i = 0; i < e.works.length; i++) if (e.works[i].type === k) return e.works[i];
+        return null;
+      });
+    })).then(function (ws) {
+      ws = ws.filter(Boolean);
+      if (!ws.length || state.day !== n) return;
       panel.insertBefore(h("p", { class: "label", text: tr("預定篇目：") }), back);
-      panel.insertBefore(h("ul", { class: "planned" }, e.works.map(function (w) {
+      panel.insertBefore(h("ul", { class: "planned" }, ws.map(function (w) {
         return h("li", { text: trw((KIND_LABEL[w.type] || w.type) + "｜" + (w.titleZh || w.title) + "　" + (w.authorZh || w.author) + "（" + w.country + "）") });
       })), back);
     });
@@ -544,12 +678,12 @@
   function renderWorks() {
     var n = state.day;
     var token = ++renderToken;
-    var entry = dayCache[n];
-    if (entry && entry !== "missing") { draw(entry); return; }
+    var entry = viewCache[viewKey(n)];
+    if (entry) { draw(entry); return; }
     if (n > state.ready) { renderNotReady(n); return; }
     $("works").textContent = "";
     $("works").appendChild(h("p", { class: "panel", text: tr("載入第 " + n + " 天……") }));
-    loadDay(n).then(function (d) {
+    loadUserDay(n).then(function (d) {
       if (token !== renderToken) return;
       if (d === "missing") renderNotReady(n); else draw(d);
     });
@@ -557,7 +691,7 @@
       var box = $("works");
       box.textContent = "";
       WORK_KINDS.forEach(function (kind, i) { box.appendChild(renderWork(d.works[i], kind)); });
-      if (n + 1 <= state.ready) loadDay(n + 1);  // 預先載入下一天
+      if (n + 1 <= state.ready) loadUserDay(n + 1);  // 預先載入下一天
     }
   }
 
@@ -636,6 +770,22 @@
     save(); renderNotes(); renderMetrics(); renderDayHeader();
   }
 
+  // 這則心得是針對哪一篇：新心得存了 ref／title；舊心得（寫在全站同一順序的年代）＝第 N 天的第 N 篇
+  function noteWork(n) {
+    if (WORK_KINDS.indexOf(n.work) < 0) return null;
+    var ref = n.ref ? Number(n.ref) : Number(n.day);
+    var title = n.titleZh || n.title || "";
+    if (!title && ref >= 1) {
+      var w = workOf(dayCache[ref], n.work);
+      if (w) title = w.titleZh || w.title || "";
+      else if (ref <= state.ready && !noteLoading[ref]) {
+        noteLoading[ref] = true;
+        loadDay(ref).then(function (d) { if (d !== "missing") renderNotes(); });
+      }
+    }
+    return { ref: ref, title: title };
+  }
+
   function renderNotes() {
     stashEditDraft();
     var box = $("noteTargets");
@@ -652,8 +802,9 @@
       return;
     }
     mine.forEach(function (n) {
+      var wk = noteWork(n);
       var kids = [
-        h("div", { class: "n-h", text: kindLabel(n.work) + " · " + n.at }),
+        h("div", { class: "n-h", text: kindLabel(n.work) + (wk && wk.title ? "《" + trw(wk.title) + "》" : "") + " · " + n.at }),
         n.editedAt ? h("div", { class: "n-ed", text: tr("已編輯") + " · " + n.editedAt }) : null
       ];
       if (editingId === n.id) {
@@ -699,6 +850,7 @@
     state.notes.forEach(function (n) {
       var val = { day: n.day, work: n.work, text: n.text, at: n.at };
       if (n.editedAt) val.editedAt = n.editedAt;
+      copyRef(n, val);
       out.push({ kind: "note", key: n.id, value: val, deleted: false, ts: state.ts["n:" + n.id] || 1 });
     });
     Object.keys(state.tomb).forEach(function (id) {
@@ -710,6 +862,7 @@
     SYNC_PREFS.forEach(function (name) {
       out.push({ kind: "pref", key: name, value: { v: state[name] }, deleted: false, ts: state.ts["p:" + name] || 0 });
     });
+    out.push({ kind: "pref", key: "pick", value: { v: { seed: state.pick.seed, legacy: state.pick.legacy } }, deleted: false, ts: state.ts["p:pick"] || 0 });
     return out;
   }
   function itemId(it) { return (it.kind === "note" ? "n:" : it.kind === "read" ? "r:" : "p:") + it.key; }
@@ -731,6 +884,7 @@
           delete state.tomb[it.key];
           var note = { id: it.key, day: Number(v.day) || 1, work: v.work, text: v.text, at: String(v.at || "") };
           if (typeof v.editedAt === "string" && v.editedAt) note.editedAt = v.editedAt;
+          copyRef(v, note);
           state.notes.push(note);
           state.ts[id] = ts;
         }
@@ -749,6 +903,9 @@
           }
         }
         else if (it.key === "script" && (val === "hans" || val === "hant")) { if (val !== state.script) scriptChanged = val; }
+        else if (it.key === "pick" && validPick(val)) {
+          if (val.seed !== state.pick.seed || val.legacy !== state.pick.legacy) { state.pick = { seed: val.seed, legacy: val.legacy }; viewCache = {}; }
+        }
         else if (it.key === "startDate" && validDate(val)) {
           if (daysBetween(val, taipeiToday()) >= 0 && val !== state.startDate) { state.startDate = val; startChanged = true; }
         } else return;
@@ -792,8 +949,12 @@
       state.read = {}; state.notes = []; state.tomb = {}; state.ts = {};
       state.sync = { owner: "", dirty: {}, lastPull: "" };
       state.langView = {};
+      state.pick = newPick(0); viewCache = {};   // 新的隨機種子，不沿用前一個帳號的
       save(); renderAll();
     },
+    adoptLegacy: adoptLegacyFromCloud,
+    picks: function (day) { return pickDay(day); },
+    pickInfo: function () { return { seed: state.pick.seed, legacy: state.pick.legacy }; },
     onChange: function (fn) { changeCb = fn; },
     setActive: function (on) { state.accountActive = !!on; if (!on) renderAccountBar(); },
     isHans: function () { return state.script === "hans"; },
@@ -859,7 +1020,17 @@
     var text = box.value.trim();
     if (!text) return;
     var nid = Date.now() + "-" + Math.random().toString(36).slice(2, 6);
-    state.notes.unshift({ id: nid, day: state.day, work: state.noteTarget, text: text, at: formatTaipei(new Date()) });
+    var note = { id: nid, day: state.day, work: state.noteTarget, text: text, at: formatTaipei(new Date()) };
+    if (WORK_KINDS.indexOf(note.work) >= 0) {
+      note.ref = pickIndex(note.work, state.day);
+      var w = workOf(dayCache[note.ref], note.work);
+      if (w) {
+        if (w.id) note.wid = String(w.id);
+        note.title = w.title || "";
+        if (w.titleZh && w.titleZh !== w.title) note.titleZh = w.titleZh;
+      }
+    }
+    state.notes.unshift(note);
     touch("n:" + nid);
     box.value = "";
     save(); renderNotes(); renderMetrics(); renderDayHeader();

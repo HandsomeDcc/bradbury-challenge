@@ -150,7 +150,22 @@
       var rows = await pullRows(since);
       var m = merge(rows, !since);
       if (m.apply.length) await BC.apply(m.apply);
+      // 抽選種子：雲端已有就採用雲端的；沒有就上傳本機的（舊帳號有舊資料時，到今天為止維持舊順序）
+      var seedNew = !since && !rows.some(function (r) { return r.kind === "pref" && r.key === "pick"; });
+      if (seedNew) {
+        BC.adoptLegacy(rows);
+        m.push = m.push.filter(function (it) { return !(it.kind === "pref" && it.key === "pick"); });
+        BC.items().forEach(function (it) { if (it.kind === "pref" && it.key === "pick") m.push.push(it); });
+      }
       if (m.push.length) await pushItems(m.push);
+      if (seedNew) {   // 兩台裝置同時第一次登入時，先寫入雲端的那個種子為準
+        var chk = await sb.from("sync_items").select("kind,key,value,deleted,updated_at,synced_at").eq("kind", "pref").eq("key", "pick").maybeSingle();
+        if (chk.data) {
+          var cloudIt = fromRow(chk.data);
+          var mine = BC.items().filter(function (it) { return it.kind === "pref" && it.key === "pick"; })[0];
+          if (!mine || canon(mine.value) !== canon(cloudIt.value)) await BC.apply([cloudIt]);
+        }
+      }
       var newest = rows.reduce(function (a, r) { return !a || r.synced_at > a ? r.synced_at : a; }, "");
       if (newest && (!meta.lastPull || newest > meta.lastPull)) BC.meta().lastPull = newest;
       BC.saveMeta();

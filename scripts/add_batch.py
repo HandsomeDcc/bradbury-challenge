@@ -5,7 +5,7 @@
   python3 scripts/add_batch.py status                 # 看目前上線到第幾天、下一批從哪天開始
   python3 scripts/add_batch.py todo [--count 30]      # 列出下一批要做的作品，並建立 content-src/days/NNN/ 骨架
   python3 scripts/add_batch.py swap DAY TYPE [ID]     # 某篇不合格（太長、找不到公版原文…）時，用 reserve 同類作品替換
-  python3 scripts/add_batch.py build                  # 把 content-src 轉成 data/days/NNN.json，更新 plan.json 與 progress.json
+  python3 scripts/add_batch.py build                  # 把 content-src 轉成 data/days/NNN.json，更新 plan.json 與 progress.json（只公開整批 30 天）
   python3 scripts/add_batch.py split-plan             # 重新產生 data/plan/NN.json（輕量預告用，build 會自動跑）
 
 content-src/days/NNN/ 每篇作品（TYPE = story / poem / essay）：
@@ -59,8 +59,18 @@ def ready_through(plan):
     return n
 
 
-def write_progress(plan):
+def published_through(plan):
+    """網站實際公開到第幾天：只公開「整批」（30 的倍數；最後一批到 1000 為止）。
+    每個使用者的小說／詩／散文是各自把每 30 篇一批洗牌後抽選的，所以一批必須一次補齊，
+    不能只公開半批，否則洗牌結果會指到還沒上線的篇目。已公開的篇目編號也不能再改。"""
     r = ready_through(plan)
+    if r >= 1000:
+        return 1000
+    return r - r % 30
+
+
+def write_progress(plan):
+    r = published_through(plan)
     prog = {"readyThrough": r, "nextDay": r + 1 if r < 1000 else None, "total": 1000,
             "batchSize": 30, "updated": now_taipei()}
     jsave(PROGRESS, prog)
@@ -84,6 +94,8 @@ def all_ids(plan):
 def cmd_status(plan):
     prog = write_progress(plan)
     print("已上線：第 1–%d 天；下一批從第 %s 天開始。" % (prog["readyThrough"], prog["nextDay"]))
+    if ready_through(plan) != prog["readyThrough"]:
+        print("注意：已建置到第 %d 天，但只有整批（30 的倍數）才會公開；請補齊這一批。" % ready_through(plan))
     print("reserve 剩餘：" + "、".join("%s %d" % (t, len(plan["reserve"][t])) for t in TYPES))
 
 
