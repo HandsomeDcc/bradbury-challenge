@@ -132,3 +132,10 @@ button:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visi
 .modal-title { margin: 0; font-size: 22px; font-weight: 800; line-height: 1.45; }
 .modal .n-actions { margin-top: 18px; }
 .modal .n-actions .btn { min-height: 48px; font-size: 18px; }
+
+/* Netlify 免費方案會在右下角固定一個「Powered by Netlify」徽章（192×64）；窄螢幕時會蓋住「下一天」，
+   所以有徽章時把底部導覽列整個墊高，按鈕放在徽章上方（不隱藏徽章）。 */
+@media (max-width: 1040px) {
+  body:has(#nl-badge-frame) .bar { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+  body:has(#nl-badge-frame) .wrap { padding-bottom: 100px; }
+}
