@@ -1634,23 +1634,23 @@
   },
   {
    "day": 31,
-   "status": "planned",
+   "status": "ready",
    "works": [
     {
-     "id": "wd:Q11139133",
+     "id": "wd:Q1570069",
      "type": "story",
-     "title": "Sinking",
-     "titleZh": "沉淪 (短篇小說)",
-     "author": "Yu Dafu",
+     "title": "The Imp of the Perverse",
+     "titleZh": "悖理的惡魔",
+     "author": "Edgar Allan Poe",
      "authorZh": "",
-     "country": "中國（清）",
-     "year": "作者卒於1945",
-     "lang": "zh",
-     "languageZh": "中文",
+     "country": "美國",
+     "year": "1845",
+     "lang": "en",
+     "languageZh": "英文",
      "gender": "m",
-     "source": "https://zh.wikisource.org/wiki/%E6%B2%89%E6%B7%AA_(%E9%83%81%E9%81%94%E5%A4%AB)",
+     "source": "https://en.wikisource.org/wiki/The_Imp_of_the_Perverse",
      "sourceType": "page",
-     "bucket": "zh"
+     "bucket": "en"
     },
     {
      "id": "wd:Q19082047",
@@ -1669,26 +1669,26 @@
      "bucket": "en"
     },
     {
-     "id": "wd:Q1211539",
+     "id": "aoz:048908",
      "type": "essay",
-     "title": "Monadology",
-     "titleZh": "單子論",
-     "author": "Gottfried Wilhelm Leibniz",
+     "title": "早春",
+     "titleZh": "",
+     "author": "田山花袋",
      "authorZh": "",
-     "country": "德國（薩克森）",
-     "year": "1720",
-     "lang": "fr",
-     "languageZh": "法文",
+     "country": "日本",
+     "year": "1925",
+     "lang": "ja",
+     "languageZh": "日文",
      "gender": "m",
-     "source": "https://fr.wikisource.org/wiki/Monadologie",
+     "source": "https://www.aozora.gr.jp/cards/000214/card48908.html",
      "sourceType": "page",
-     "bucket": "fr"
+     "bucket": "ja"
     }
    ]
   },
   {
    "day": 32,
-   "status": "planned",
+   "status": "ready",
    "works": [
     {
      "id": "wd:Q16911094",
@@ -1742,7 +1742,7 @@
   },
   {
    "day": 33,
-   "status": "planned",
+   "status": "ready",
    "works": [
     {
      "id": "wd:Q3549692",
@@ -1796,7 +1796,7 @@
   },
   {
    "day": 34,
-   "status": "planned",
+   "status": "ready",
    "works": [
     {
      "id": "wd:Q115091327",
@@ -1850,7 +1850,7 @@
   },
   {
    "day": 35,
-   "status": "planned",
+   "status": "ready",
    "works": [
     {
      "id": "wd:Q21095221",
@@ -1904,21 +1904,21 @@
   },
   {
    "day": 36,
-   "status": "planned",
+   "status": "ready",
    "works": [
     {
-     "id": "aoz:048405",
+     "id": "aoz:004602",
      "type": "story",
-     "title": "式部小路",
-     "titleZh": "式部小路",
-     "author": "泉鏡花",
+     "title": "蜘蛛となめくじと狸",
+     "titleZh": "",
+     "author": "宮沢賢治",
      "authorZh": "",
      "country": "日本",
-     "year": "1906",
+     "year": "卒1933前",
      "lang": "ja",
      "languageZh": "日文",
      "gender": "m",
-     "source": "https://www.aozora.gr.jp/cards/000050/card48405.html",
+     "source": "https://www.aozora.gr.jp/cards/000081/card4602.html",
      "sourceType": "page",
      "bucket": "ja"
     },
@@ -1939,42 +1939,42 @@
      "bucket": "fr"
     },
     {
-     "id": "wd:Q1890411",
+     "id": "aoz:001522",
      "type": "essay",
-     "title": "Ventotene Manifesto",
-     "titleZh": "文托泰內宣言",
-     "author": "Eugenio Colorni",
+     "title": "初蛙",
+     "titleZh": "",
+     "author": "薄田泣菫",
      "authorZh": "",
-     "country": "義大利",
-     "year": "1944",
-     "lang": "it",
-     "languageZh": "義大利文",
+     "country": "日本",
+     "year": "卒1945前",
+     "lang": "ja",
+     "languageZh": "日文",
      "gender": "m",
-     "source": "https://it.wikisource.org/wiki/Manifesto_di_Ventotene",
+     "source": "https://www.aozora.gr.jp/cards/000150/card1522.html",
      "sourceType": "page",
-     "bucket": "it"
+     "bucket": "ja"
     }
    ]
   },
   {
    "day": 37,
-   "status": "planned",
+   "status": "ready",
    "works": [
     {
-     "id": "wd:Q979343",
+     "id": "wd:Q7755476",
      "type": "story",
-     "title": "La Fenêtre d'angle de mon cousin",
-     "titleZh": "表兄的街角窗",
-     "author": "E. T. A. Hoffmann",
+     "title": "The Other Gods",
+     "titleZh": "外神",
+     "author": "H. P. Lovecraft",
      "authorZh": "",
-     "country": "德國",
-     "year": "作者卒於1822",
-     "lang": "de",
-     "languageZh": "德文",
+     "country": "美國",
+     "year": "1933",
+     "lang": "en",
+     "languageZh": "英文",
      "gender": "m",
-     "source": "https://pl.wikisource.org/wiki/Naro%C5%BCne_okno",
+     "source": "https://en.wikisource.org/wiki/The_Other_Gods",
      "sourceType": "page",
-     "bucket": "de"
+     "bucket": "en"
     },
     {
      "id": "ts:168",
@@ -1993,26 +1993,26 @@
      "bucket": "zh"
     },
     {
-     "id": "wd:Q1124816",
+     "id": "aoz:052350",
      "type": "essay",
-     "title": "Supernatural Horror in Literature",
-     "titleZh": "文學中的超自然恐怖",
-     "author": "H. P. Lovecraft",
+     "title": "辛夷の花",
+     "titleZh": "",
+     "author": "堀辰雄",
      "authorZh": "",
-     "country": "美國",
-     "year": "1927",
-     "lang": "en",
-     "languageZh": "英文",
+     "country": "日本",
+     "year": "卒1953前",
+     "lang": "ja",
+     "languageZh": "日文",
      "gender": "m",
-     "source": "https://en.wikisource.org/wiki/The_Recluse_(Cook)/Supernatural_Horror_in_Literature",
+     "source": "https://www.aozora.gr.jp/cards/001030/card52350.html",
      "sourceType": "page",
-     "bucket": "en"
+     "bucket": "ja"
     }
    ]
   },
   {
    "day": 38,
-   "status": "planned",
+   "status": "ready",
    "works": [
     {
      "id": "wd:Q465395",
@@ -2066,23 +2066,23 @@
   },
   {
    "day": 39,
-   "status": "planned",
+   "status": "ready",
    "works": [
     {
-     "id": "wd:Q52078098",
+     "id": "aoz:000679",
      "type": "story",
-     "title": "V rodině",
-     "titleZh": "在家庭裡",
-     "author": "Guy de Maupassant",
+     "title": "寒山拾得",
+     "titleZh": "",
+     "author": "森鴎外",
      "authorZh": "",
-     "country": "法國",
-     "year": "1891",
-     "lang": "cs",
-     "languageZh": "捷克文",
+     "country": "日本",
+     "year": "1916",
+     "lang": "ja",
+     "languageZh": "日文",
      "gender": "m",
-     "source": "https://cs.wikisource.org/wiki/Olivov%C3%BD_sad_a_jin%C3%A9_novelly/V_rodin%C4%9B",
+     "source": "https://www.aozora.gr.jp/cards/000129/card679.html",
      "sourceType": "page",
-     "bucket": "cee"
+     "bucket": "ja"
     },
     {
      "id": "wd:Q19171673",
@@ -2120,7 +2120,7 @@
   },
   {
    "day": 40,
-   "status": "planned",
+   "status": "ready",
    "works": [
     {
      "id": "man:3253e66f",
@@ -2174,7 +2174,7 @@
   },
   {
    "day": 41,
-   "status": "planned",
+   "status": "ready",
    "works": [
     {
      "id": "wd:Q19236323",
@@ -2228,7 +2228,7 @@
   },
   {
    "day": 42,
-   "status": "planned",
+   "status": "ready",
    "works": [
     {
      "id": "wd:Q97145632",
@@ -2282,23 +2282,23 @@
   },
   {
    "day": 43,
-   "status": "planned",
+   "status": "ready",
    "works": [
     {
-     "id": "man:4fabe7bb",
+     "id": "wd:Q4328842",
      "type": "story",
-     "title": "The Hunchback's Tale",
-     "titleZh": "駝背的故事",
-     "author": "Anonymous (One Thousand and One Nights)",
-     "authorZh": "《一千零一夜》",
-     "country": "阿拉伯",
-     "year": "約9–14世紀",
-     "lang": "ar",
-     "languageZh": "阿拉伯文",
-     "gender": "o",
-     "source": "https://ar.wikisource.org/w/index.php?search=The+Hunchback%27s+Tale+Anonymous+%28One+Thousand+and+One+Nights%29",
-     "sourceType": "search",
-     "bucket": "mideast"
+     "title": "About Love",
+     "titleZh": "关于爱",
+     "author": "Anton Chekhov",
+     "authorZh": "",
+     "country": "俄國",
+     "year": "1898",
+     "lang": "ru",
+     "languageZh": "俄文",
+     "gender": "m",
+     "source": "https://ru.wikisource.org/wiki/%D0%9E_%D0%BB%D1%8E%D0%B1%D0%B2%D0%B8_(%D0%A7%D0%B5%D1%85%D0%BE%D0%B2)",
+     "sourceType": "page",
+     "bucket": "ru"
     },
     {
      "id": "wd:Q202137",
@@ -2336,21 +2336,21 @@
   },
   {
    "day": 44,
-   "status": "planned",
+   "status": "ready",
    "works": [
     {
-     "id": "wd:Q7728743",
+     "id": "wd:Q1484699",
      "type": "story",
-     "title": "The Dairyman's Daughter",
-     "titleZh": "牛奶工的女兒",
-     "author": "Legh Richmond",
+     "title": "Metzengerstein",
+     "titleZh": "門澤哲斯坦",
+     "author": "Edgar Allan Poe",
      "authorZh": "",
-     "country": "英國",
-     "year": "1814",
+     "country": "美國",
+     "year": "1832",
      "lang": "en",
      "languageZh": "英文",
      "gender": "m",
-     "source": "https://en.wikisource.org/wiki/The_Dairyman%27s_Daughter",
+     "source": "https://en.wikisource.org/wiki/Metzengerstein",
      "sourceType": "page",
      "bucket": "en"
     },
@@ -2390,7 +2390,7 @@
   },
   {
    "day": 45,
-   "status": "planned",
+   "status": "ready",
    "works": [
     {
      "id": "wd:Q116733903",
@@ -2444,7 +2444,7 @@
   },
   {
    "day": 46,
-   "status": "planned",
+   "status": "ready",
    "works": [
     {
      "id": "wd:Q19238918",
@@ -2498,7 +2498,7 @@
   },
   {
    "day": 47,
-   "status": "planned",
+   "status": "ready",
    "works": [
     {
      "id": "wd:Q19466960",
@@ -2552,21 +2552,21 @@
   },
   {
    "day": 48,
-   "status": "planned",
+   "status": "ready",
    "works": [
     {
-     "id": "aoz:001335",
+     "id": "aoz:043406",
      "type": "story",
-     "title": "業苦",
-     "titleZh": "業苦",
-     "author": "嘉村礒多",
+     "title": "ヒロツタ　ラツパ",
+     "titleZh": "",
+     "author": "新美南吉",
      "authorZh": "",
      "country": "日本",
-     "year": "卒1933前",
+     "year": "1948",
      "lang": "ja",
      "languageZh": "日文",
      "gender": "m",
-     "source": "https://www.aozora.gr.jp/cards/000249/card1335.html",
+     "source": "https://www.aozora.gr.jp/cards/000121/card43406.html",
      "sourceType": "page",
      "bucket": "ja"
     },
@@ -2587,26 +2587,26 @@
      "bucket": "zh"
     },
     {
-     "id": "wd:Q140620462",
+     "id": "aoz:004780",
      "type": "essay",
-     "title": "In a Japanese Garden",
-     "titleZh": "在日本庭園裡",
-     "author": "Lafcadio Hearn",
+     "title": "一匹の馬",
+     "titleZh": "",
+     "author": "原民喜",
      "authorZh": "",
-     "country": "英國",
-     "year": "1892",
-     "lang": "en",
-     "languageZh": "英文",
+     "country": "日本",
+     "year": "卒1951前",
+     "lang": "ja",
+     "languageZh": "日文",
      "gender": "m",
-     "source": "https://en.wikisource.org/wiki/The_Atlantic_Monthly/Volume_70/Number_417/In_a_Japanese_Garden",
+     "source": "https://www.aozora.gr.jp/cards/000293/card4780.html",
      "sourceType": "page",
-     "bucket": "en"
+     "bucket": "ja"
     }
    ]
   },
   {
    "day": 49,
-   "status": "planned",
+   "status": "ready",
    "works": [
     {
      "id": "wd:Q23821138",
@@ -2641,26 +2641,26 @@
      "bucket": "ja"
     },
     {
-     "id": "wd:Q5823898",
+     "id": "aoz:059017",
      "type": "essay",
-     "title": "The Wisdom of Life",
-     "titleZh": "人生的智慧",
-     "author": "Arthur Schopenhauer",
+     "title": "おはなし",
+     "titleZh": "",
+     "author": "夏目漱石",
      "authorZh": "",
-     "country": "普魯士",
-     "year": "1851",
-     "lang": "de",
-     "languageZh": "德文",
+     "country": "日本",
+     "year": "1914",
+     "lang": "ja",
+     "languageZh": "日文",
      "gender": "m",
-     "source": "https://en.wikisource.org/wiki/The_Wisdom_of_Life",
+     "source": "https://www.aozora.gr.jp/cards/000148/card59017.html",
      "sourceType": "page",
-     "bucket": "de"
+     "bucket": "ja"
     }
    ]
   },
   {
    "day": 50,
-   "status": "planned",
+   "status": "ready",
    "works": [
     {
      "id": "wd:Q17352420",
@@ -2714,7 +2714,7 @@
   },
   {
    "day": 51,
-   "status": "planned",
+   "status": "ready",
    "works": [
     {
      "id": "man:092cb7db",
@@ -2749,26 +2749,26 @@
      "bucket": "en"
     },
     {
-     "id": "pg70:46463b2e",
+     "id": "aoz:004539",
      "type": "essay",
-     "title": "The End",
-     "titleZh": "終局",
-     "author": "Mark Twain",
-     "authorZh": "馬克·吐溫",
-     "country": "美國",
-     "year": "",
-     "lang": "en",
-     "languageZh": "英文",
-     "gender": "m",
-     "source": "https://www.gutenberg.org/ebooks/70",
-     "sourceType": "collection",
-     "bucket": "en"
+     "title": "女性の不平とよろこび",
+     "titleZh": "",
+     "author": "岡本かの子",
+     "authorZh": "",
+     "country": "日本",
+     "year": "卒1939前",
+     "lang": "ja",
+     "languageZh": "日文",
+     "gender": "f",
+     "source": "https://www.aozora.gr.jp/cards/000076/card4539.html",
+     "sourceType": "page",
+     "bucket": "ja"
     }
    ]
   },
   {
    "day": 52,
-   "status": "planned",
+   "status": "ready",
    "works": [
     {
      "id": "lz:聶小倩",
@@ -2822,7 +2822,7 @@
   },
   {
    "day": 53,
-   "status": "planned",
+   "status": "ready",
    "works": [
     {
      "id": "wd:Q1002362",
@@ -2876,7 +2876,7 @@
   },
   {
    "day": 54,
-   "status": "planned",
+   "status": "ready",
    "works": [
     {
      "id": "wd:Q19218687",
@@ -2930,21 +2930,21 @@
   },
   {
    "day": 55,
-   "status": "planned",
+   "status": "ready",
    "works": [
     {
-     "id": "wd:Q60670384",
+     "id": "wd:Q2071759",
      "type": "story",
-     "title": "The Man Who Saved the Earth",
-     "titleZh": "拯救地球的人",
-     "author": "Austin Hall",
+     "title": "Cool Air",
+     "titleZh": "寒氣",
+     "author": "H. P. Lovecraft",
      "authorZh": "",
      "country": "美國",
-     "year": "1926",
+     "year": "1928",
      "lang": "en",
      "languageZh": "英文",
      "gender": "m",
-     "source": "https://en.wikisource.org/wiki/Amazing_Stories/Volume_01/Number_01/The_Man_Who_Saved_the_Earth",
+     "source": "https://en.wikisource.org/wiki/Cool_Air",
      "sourceType": "page",
      "bucket": "en"
     },
@@ -2965,26 +2965,26 @@
      "bucket": "en"
     },
     {
-     "id": "pg2944:16d2b386",
+     "id": "aoz:048857",
      "type": "essay",
-     "title": "History",
-     "titleZh": "論歷史",
-     "author": "Ralph Waldo Emerson",
-     "authorZh": "愛默生",
-     "country": "美國",
-     "year": "",
-     "lang": "en",
-     "languageZh": "英文",
+     "title": "黒猫",
+     "titleZh": "",
+     "author": "田山花袋",
+     "authorZh": "",
+     "country": "日本",
+     "year": "1924",
+     "lang": "ja",
+     "languageZh": "日文",
      "gender": "m",
-     "source": "https://www.gutenberg.org/ebooks/2944",
-     "sourceType": "collection",
-     "bucket": "en"
+     "source": "https://www.aozora.gr.jp/cards/000214/card48857.html",
+     "sourceType": "page",
+     "bucket": "ja"
     }
    ]
   },
   {
    "day": 56,
-   "status": "planned",
+   "status": "ready",
    "works": [
     {
      "id": "wd:Q19191259",
@@ -3019,18 +3019,18 @@
      "bucket": "zh"
     },
     {
-     "id": "aoz:001084",
+     "id": "aoz:004900",
      "type": "essay",
-     "title": "如是我聞",
-     "titleZh": "如是我聞",
-     "author": "太宰治",
+     "title": "器用な言葉の洒落",
+     "titleZh": "巧妙的文字遊戲",
+     "author": "薄田泣菫",
      "authorZh": "",
      "country": "日本",
-     "year": "卒1948前",
+     "year": "卒1945前",
      "lang": "ja",
      "languageZh": "日文",
      "gender": "m",
-     "source": "https://www.aozora.gr.jp/cards/000035/card1084.html",
+     "source": "https://www.aozora.gr.jp/cards/000150/card4900.html",
      "sourceType": "page",
      "bucket": "ja"
     }
@@ -3038,7 +3038,7 @@
   },
   {
    "day": 57,
-   "status": "planned",
+   "status": "ready",
    "works": [
     {
      "id": "wd:Q4465580",
@@ -3092,7 +3092,7 @@
   },
   {
    "day": 58,
-   "status": "planned",
+   "status": "ready",
    "works": [
     {
      "id": "wd:Q12281418",
@@ -3127,40 +3127,40 @@
      "bucket": "en"
     },
     {
-     "id": "wd:Q3962164",
+     "id": "aoz:004395",
      "type": "essay",
-     "title": "The System of Economic Contradictions, or The Philosophy of Poverty",
-     "titleZh": "貧困的哲學",
-     "author": "Pierre-Joseph Proudhon",
+     "title": "古い村",
+     "titleZh": "",
+     "author": "若山牧水",
      "authorZh": "",
-     "country": "比利時",
-     "year": "1846",
-     "lang": "fr",
-     "languageZh": "法文",
+     "country": "日本",
+     "year": "1909",
+     "lang": "ja",
+     "languageZh": "日文",
      "gender": "m",
-     "source": "https://fr.wikisource.org/wiki/Syst%C3%A8me_des_contradictions_%C3%A9conomiques_ou_Philosophie_de_la_mis%C3%A8re",
+     "source": "https://www.aozora.gr.jp/cards/000162/card4395.html",
      "sourceType": "page",
-     "bucket": "fr"
+     "bucket": "ja"
     }
    ]
   },
   {
    "day": 59,
-   "status": "planned",
+   "status": "ready",
    "works": [
     {
-     "id": "aoz:001436",
+     "id": "aoz:056039",
      "type": "story",
-     "title": "観画談",
-     "titleZh": "觀畫談",
-     "author": "幸田露伴",
+     "title": "大つごもり",
+     "titleZh": "",
+     "author": "樋口一葉",
      "authorZh": "",
      "country": "日本",
-     "year": "卒1947前",
+     "year": "1894",
      "lang": "ja",
      "languageZh": "日文",
-     "gender": "m",
-     "source": "https://www.aozora.gr.jp/cards/000051/card1436.html",
+     "gender": "f",
+     "source": "https://www.aozora.gr.jp/cards/000064/card56039.html",
      "sourceType": "page",
      "bucket": "ja"
     },
@@ -3200,7 +3200,7 @@
   },
   {
    "day": 60,
-   "status": "planned",
+   "status": "ready",
    "works": [
     {
      "id": "wd:Q19237639",
@@ -54032,22 +54032,6 @@
     "bucket": "ja"
    },
    {
-    "id": "wd:Q1484699",
-    "type": "story",
-    "title": "Metzengerstein",
-    "titleZh": "門澤哲斯坦",
-    "author": "Edgar Allan Poe",
-    "authorZh": "",
-    "country": "美國",
-    "year": "1832",
-    "lang": "en",
-    "languageZh": "英文",
-    "gender": "m",
-    "source": "https://en.wikisource.org/wiki/Metzengerstein",
-    "sourceType": "page",
-    "bucket": "en"
-   },
-   {
     "id": "aoz:045359",
     "type": "story",
     "title": "剥製",
@@ -54236,54 +54220,6 @@
     "languageZh": "日文",
     "gender": "m",
     "source": "https://www.aozora.gr.jp/cards/000083/card1370.html",
-    "sourceType": "page",
-    "bucket": "ja"
-   },
-   {
-    "id": "aoz:056039",
-    "type": "story",
-    "title": "大つごもり",
-    "titleZh": "",
-    "author": "樋口一葉",
-    "authorZh": "",
-    "country": "日本",
-    "year": "1894",
-    "lang": "ja",
-    "languageZh": "日文",
-    "gender": "f",
-    "source": "https://www.aozora.gr.jp/cards/000064/card56039.html",
-    "sourceType": "page",
-    "bucket": "ja"
-   },
-   {
-    "id": "aoz:004602",
-    "type": "story",
-    "title": "蜘蛛となめくじと狸",
-    "titleZh": "",
-    "author": "宮沢賢治",
-    "authorZh": "",
-    "country": "日本",
-    "year": "卒1933前",
-    "lang": "ja",
-    "languageZh": "日文",
-    "gender": "m",
-    "source": "https://www.aozora.gr.jp/cards/000081/card4602.html",
-    "sourceType": "page",
-    "bucket": "ja"
-   },
-   {
-    "id": "aoz:043406",
-    "type": "story",
-    "title": "ヒロツタ　ラツパ",
-    "titleZh": "",
-    "author": "新美南吉",
-    "authorZh": "",
-    "country": "日本",
-    "year": "1948",
-    "lang": "ja",
-    "languageZh": "日文",
-    "gender": "m",
-    "source": "https://www.aozora.gr.jp/cards/000121/card43406.html",
     "sourceType": "page",
     "bucket": "ja"
    },
@@ -54540,22 +54476,6 @@
     "languageZh": "日文",
     "gender": "m",
     "source": "https://www.aozora.gr.jp/cards/000156/card18368.html",
-    "sourceType": "page",
-    "bucket": "ja"
-   },
-   {
-    "id": "aoz:000679",
-    "type": "story",
-    "title": "寒山拾得",
-    "titleZh": "",
-    "author": "森鴎外",
-    "authorZh": "",
-    "country": "日本",
-    "year": "1916",
-    "lang": "ja",
-    "languageZh": "日文",
-    "gender": "m",
-    "source": "https://www.aozora.gr.jp/cards/000129/card679.html",
     "sourceType": "page",
     "bucket": "ja"
    },
@@ -55344,22 +55264,6 @@
     "bucket": "ja"
    },
    {
-    "id": "wd:Q7755476",
-    "type": "story",
-    "title": "The Other Gods",
-    "titleZh": "外神",
-    "author": "H. P. Lovecraft",
-    "authorZh": "",
-    "country": "美國",
-    "year": "1933",
-    "lang": "en",
-    "languageZh": "英文",
-    "gender": "m",
-    "source": "https://en.wikisource.org/wiki/The_Other_Gods",
-    "sourceType": "page",
-    "bucket": "en"
-   },
-   {
     "id": "aoz:000472",
     "type": "story",
     "title": "やまなし",
@@ -56126,22 +56030,6 @@
     "source": "https://www.aozora.gr.jp/cards/000121/card4674.html",
     "sourceType": "page",
     "bucket": "ja"
-   },
-   {
-    "id": "wd:Q1570069",
-    "type": "story",
-    "title": "The Imp of the Perverse",
-    "titleZh": "悖理的惡魔",
-    "author": "Edgar Allan Poe",
-    "authorZh": "",
-    "country": "美國",
-    "year": "1845",
-    "lang": "en",
-    "languageZh": "英文",
-    "gender": "m",
-    "source": "https://en.wikisource.org/wiki/The_Imp_of_the_Perverse",
-    "sourceType": "page",
-    "bucket": "en"
    },
    {
     "id": "aoz:047876",
@@ -57632,22 +57520,6 @@
     "bucket": "ja"
    },
    {
-    "id": "wd:Q4328842",
-    "type": "story",
-    "title": "About Love",
-    "titleZh": "关于爱",
-    "author": "Anton Chekhov",
-    "authorZh": "",
-    "country": "俄國",
-    "year": "1898",
-    "lang": "ru",
-    "languageZh": "俄文",
-    "gender": "m",
-    "source": "https://ru.wikisource.org/wiki/%D0%9E_%D0%BB%D1%8E%D0%B1%D0%B2%D0%B8_(%D0%A7%D0%B5%D1%85%D0%BE%D0%B2)",
-    "sourceType": "page",
-    "bucket": "ru"
-   },
-   {
     "id": "aoz:003649",
     "type": "story",
     "title": "女客",
@@ -57742,22 +57614,6 @@
     "source": "https://www.aozora.gr.jp/cards/000291/card24355.html",
     "sourceType": "page",
     "bucket": "ja"
-   },
-   {
-    "id": "wd:Q2071759",
-    "type": "story",
-    "title": "Cool Air",
-    "titleZh": "寒氣",
-    "author": "H. P. Lovecraft",
-    "authorZh": "",
-    "country": "美國",
-    "year": "1928",
-    "lang": "en",
-    "languageZh": "英文",
-    "gender": "m",
-    "source": "https://en.wikisource.org/wiki/Cool_Air",
-    "sourceType": "page",
-    "bucket": "en"
    },
    {
     "id": "aoz:042717",
@@ -63620,22 +63476,6 @@
   ],
   "essay": [
    {
-    "id": "aoz:004539",
-    "type": "essay",
-    "title": "女性の不平とよろこび",
-    "titleZh": "",
-    "author": "岡本かの子",
-    "authorZh": "",
-    "country": "日本",
-    "year": "卒1939前",
-    "lang": "ja",
-    "languageZh": "日文",
-    "gender": "f",
-    "source": "https://www.aozora.gr.jp/cards/000076/card4539.html",
-    "sourceType": "page",
-    "bucket": "ja"
-   },
-   {
     "id": "aoz:047962",
     "type": "essay",
     "title": "プルウスト雑記　神西清に",
@@ -63732,22 +63572,6 @@
     "bucket": "ja"
    },
    {
-    "id": "aoz:052350",
-    "type": "essay",
-    "title": "辛夷の花",
-    "titleZh": "",
-    "author": "堀辰雄",
-    "authorZh": "",
-    "country": "日本",
-    "year": "卒1953前",
-    "lang": "ja",
-    "languageZh": "日文",
-    "gender": "m",
-    "source": "https://www.aozora.gr.jp/cards/001030/card52350.html",
-    "sourceType": "page",
-    "bucket": "ja"
-   },
-   {
     "id": "aoz:059326",
     "type": "essay",
     "title": "芥川君との交際について",
@@ -63760,22 +63584,6 @@
     "languageZh": "日文",
     "gender": "m",
     "source": "https://www.aozora.gr.jp/cards/000067/card59326.html",
-    "sourceType": "page",
-    "bucket": "ja"
-   },
-   {
-    "id": "aoz:059017",
-    "type": "essay",
-    "title": "おはなし",
-    "titleZh": "",
-    "author": "夏目漱石",
-    "authorZh": "",
-    "country": "日本",
-    "year": "1914",
-    "lang": "ja",
-    "languageZh": "日文",
-    "gender": "m",
-    "source": "https://www.aozora.gr.jp/cards/000148/card59017.html",
     "sourceType": "page",
     "bucket": "ja"
    },
@@ -63840,38 +63648,6 @@
     "languageZh": "日文",
     "gender": "m",
     "source": "https://www.aozora.gr.jp/cards/000025/card60074.html",
-    "sourceType": "page",
-    "bucket": "ja"
-   },
-   {
-    "id": "aoz:048857",
-    "type": "essay",
-    "title": "黒猫",
-    "titleZh": "",
-    "author": "田山花袋",
-    "authorZh": "",
-    "country": "日本",
-    "year": "1924",
-    "lang": "ja",
-    "languageZh": "日文",
-    "gender": "m",
-    "source": "https://www.aozora.gr.jp/cards/000214/card48857.html",
-    "sourceType": "page",
-    "bucket": "ja"
-   },
-   {
-    "id": "aoz:004780",
-    "type": "essay",
-    "title": "一匹の馬",
-    "titleZh": "",
-    "author": "原民喜",
-    "authorZh": "",
-    "country": "日本",
-    "year": "卒1951前",
-    "lang": "ja",
-    "languageZh": "日文",
-    "gender": "m",
-    "source": "https://www.aozora.gr.jp/cards/000293/card4780.html",
     "sourceType": "page",
     "bucket": "ja"
    },
@@ -64084,22 +63860,6 @@
     "bucket": "ja"
    },
    {
-    "id": "aoz:004395",
-    "type": "essay",
-    "title": "古い村",
-    "titleZh": "",
-    "author": "若山牧水",
-    "authorZh": "",
-    "country": "日本",
-    "year": "1909",
-    "lang": "ja",
-    "languageZh": "日文",
-    "gender": "m",
-    "source": "https://www.aozora.gr.jp/cards/000162/card4395.html",
-    "sourceType": "page",
-    "bucket": "ja"
-   },
-   {
     "id": "aoz:052779",
     "type": "essay",
     "title": "朝居の話",
@@ -64144,22 +63904,6 @@
     "languageZh": "日文",
     "gender": "m",
     "source": "https://www.aozora.gr.jp/cards/001030/card47906.html",
-    "sourceType": "page",
-    "bucket": "ja"
-   },
-   {
-    "id": "aoz:004900",
-    "type": "essay",
-    "title": "器用な言葉の洒落",
-    "titleZh": "巧妙的文字遊戲",
-    "author": "薄田泣菫",
-    "authorZh": "",
-    "country": "日本",
-    "year": "卒1945前",
-    "lang": "ja",
-    "languageZh": "日文",
-    "gender": "m",
-    "source": "https://www.aozora.gr.jp/cards/000150/card4900.html",
     "sourceType": "page",
     "bucket": "ja"
    },
@@ -64276,22 +64020,6 @@
     "bucket": "ja"
    },
    {
-    "id": "aoz:001591",
-    "type": "essay",
-    "title": "かすかな声",
-    "titleZh": "微弱的聲音",
-    "author": "太宰治",
-    "authorZh": "",
-    "country": "日本",
-    "year": "1940",
-    "lang": "ja",
-    "languageZh": "日文",
-    "gender": "m",
-    "source": "https://www.aozora.gr.jp/cards/000035/card1591.html",
-    "sourceType": "page",
-    "bucket": "ja"
-   },
-   {
     "id": "aoz:048812",
     "type": "essay",
     "title": "新しい生",
@@ -64304,22 +64032,6 @@
     "languageZh": "日文",
     "gender": "m",
     "source": "https://www.aozora.gr.jp/cards/000214/card48812.html",
-    "sourceType": "page",
-    "bucket": "ja"
-   },
-   {
-    "id": "aoz:001522",
-    "type": "essay",
-    "title": "初蛙",
-    "titleZh": "",
-    "author": "薄田泣菫",
-    "authorZh": "",
-    "country": "日本",
-    "year": "卒1945前",
-    "lang": "ja",
-    "languageZh": "日文",
-    "gender": "m",
-    "source": "https://www.aozora.gr.jp/cards/000150/card1522.html",
     "sourceType": "page",
     "bucket": "ja"
    },
@@ -68212,22 +67924,6 @@
     "bucket": "ja"
    },
    {
-    "id": "aoz:048908",
-    "type": "essay",
-    "title": "早春",
-    "titleZh": "",
-    "author": "田山花袋",
-    "authorZh": "",
-    "country": "日本",
-    "year": "1925",
-    "lang": "ja",
-    "languageZh": "日文",
-    "gender": "m",
-    "source": "https://www.aozora.gr.jp/cards/000214/card48908.html",
-    "sourceType": "page",
-    "bucket": "ja"
-   },
-   {
     "id": "aoz:046357",
     "type": "essay",
     "title": "文学的饒舌",
@@ -68420,5 +68116,349 @@
     "bucket": "ja"
    }
   ]
- }
+ },
+ "rejected": [
+  {
+   "id": "wd:Q11139133",
+   "type": "story",
+   "title": "Sinking",
+   "titleZh": "沉淪 (短篇小說)",
+   "author": "Yu Dafu",
+   "authorZh": "",
+   "country": "中國（清）",
+   "year": "作者卒於1945",
+   "lang": "zh",
+   "languageZh": "中文",
+   "gender": "m",
+   "source": "https://zh.wikisource.org/wiki/%E6%B2%89%E6%B7%AA_(%E9%83%81%E9%81%94%E5%A4%AB)",
+   "sourceType": "page",
+   "bucket": "zh",
+   "rejectedOnDay": 31,
+   "rejectedAt": "2026-12-13 03:05 GMT+8"
+  },
+  {
+   "id": "aoz:048405",
+   "type": "story",
+   "title": "式部小路",
+   "titleZh": "式部小路",
+   "author": "泉鏡花",
+   "authorZh": "",
+   "country": "日本",
+   "year": "1906",
+   "lang": "ja",
+   "languageZh": "日文",
+   "gender": "m",
+   "source": "https://www.aozora.gr.jp/cards/000050/card48405.html",
+   "sourceType": "page",
+   "bucket": "ja",
+   "rejectedOnDay": 36,
+   "rejectedAt": "2026-12-13 03:05 GMT+8"
+  },
+  {
+   "id": "wd:Q979343",
+   "type": "story",
+   "title": "La Fenêtre d'angle de mon cousin",
+   "titleZh": "表兄的街角窗",
+   "author": "E. T. A. Hoffmann",
+   "authorZh": "",
+   "country": "德國",
+   "year": "作者卒於1822",
+   "lang": "de",
+   "languageZh": "德文",
+   "gender": "m",
+   "source": "https://pl.wikisource.org/wiki/Naro%C5%BCne_okno",
+   "sourceType": "page",
+   "bucket": "de",
+   "rejectedOnDay": 37,
+   "rejectedAt": "2026-12-13 03:05 GMT+8"
+  },
+  {
+   "id": "man:4fabe7bb",
+   "type": "story",
+   "title": "The Hunchback's Tale",
+   "titleZh": "駝背的故事",
+   "author": "Anonymous (One Thousand and One Nights)",
+   "authorZh": "《一千零一夜》",
+   "country": "阿拉伯",
+   "year": "約9–14世紀",
+   "lang": "ar",
+   "languageZh": "阿拉伯文",
+   "gender": "o",
+   "source": "https://ar.wikisource.org/w/index.php?search=The+Hunchback%27s+Tale+Anonymous+%28One+Thousand+and+One+Nights%29",
+   "sourceType": "search",
+   "bucket": "mideast",
+   "rejectedOnDay": 43,
+   "rejectedAt": "2026-12-13 03:05 GMT+8"
+  },
+  {
+   "id": "wd:Q7728743",
+   "type": "story",
+   "title": "The Dairyman's Daughter",
+   "titleZh": "牛奶工的女兒",
+   "author": "Legh Richmond",
+   "authorZh": "",
+   "country": "英國",
+   "year": "1814",
+   "lang": "en",
+   "languageZh": "英文",
+   "gender": "m",
+   "source": "https://en.wikisource.org/wiki/The_Dairyman%27s_Daughter",
+   "sourceType": "page",
+   "bucket": "en",
+   "rejectedOnDay": 44,
+   "rejectedAt": "2026-12-13 03:05 GMT+8"
+  },
+  {
+   "id": "aoz:001335",
+   "type": "story",
+   "title": "業苦",
+   "titleZh": "業苦",
+   "author": "嘉村礒多",
+   "authorZh": "",
+   "country": "日本",
+   "year": "卒1933前",
+   "lang": "ja",
+   "languageZh": "日文",
+   "gender": "m",
+   "source": "https://www.aozora.gr.jp/cards/000249/card1335.html",
+   "sourceType": "page",
+   "bucket": "ja",
+   "rejectedOnDay": 48,
+   "rejectedAt": "2026-12-13 03:05 GMT+8"
+  },
+  {
+   "id": "wd:Q60670384",
+   "type": "story",
+   "title": "The Man Who Saved the Earth",
+   "titleZh": "拯救地球的人",
+   "author": "Austin Hall",
+   "authorZh": "",
+   "country": "美國",
+   "year": "1926",
+   "lang": "en",
+   "languageZh": "英文",
+   "gender": "m",
+   "source": "https://en.wikisource.org/wiki/Amazing_Stories/Volume_01/Number_01/The_Man_Who_Saved_the_Earth",
+   "sourceType": "page",
+   "bucket": "en",
+   "rejectedOnDay": 55,
+   "rejectedAt": "2026-12-13 03:05 GMT+8"
+  },
+  {
+   "id": "aoz:001436",
+   "type": "story",
+   "title": "観画談",
+   "titleZh": "觀畫談",
+   "author": "幸田露伴",
+   "authorZh": "",
+   "country": "日本",
+   "year": "卒1947前",
+   "lang": "ja",
+   "languageZh": "日文",
+   "gender": "m",
+   "source": "https://www.aozora.gr.jp/cards/000051/card1436.html",
+   "sourceType": "page",
+   "bucket": "ja",
+   "rejectedOnDay": 59,
+   "rejectedAt": "2026-12-13 03:05 GMT+8"
+  },
+  {
+   "id": "wd:Q1890411",
+   "type": "essay",
+   "title": "Ventotene Manifesto",
+   "titleZh": "文托泰內宣言",
+   "author": "Eugenio Colorni",
+   "authorZh": "",
+   "country": "義大利",
+   "year": "1944",
+   "lang": "it",
+   "languageZh": "義大利文",
+   "gender": "m",
+   "source": "https://it.wikisource.org/wiki/Manifesto_di_Ventotene",
+   "sourceType": "page",
+   "bucket": "it",
+   "rejectedOnDay": 36,
+   "rejectedAt": "2026-12-13 03:05 GMT+8"
+  },
+  {
+   "id": "wd:Q1124816",
+   "type": "essay",
+   "title": "Supernatural Horror in Literature",
+   "titleZh": "文學中的超自然恐怖",
+   "author": "H. P. Lovecraft",
+   "authorZh": "",
+   "country": "美國",
+   "year": "1927",
+   "lang": "en",
+   "languageZh": "英文",
+   "gender": "m",
+   "source": "https://en.wikisource.org/wiki/The_Recluse_(Cook)/Supernatural_Horror_in_Literature",
+   "sourceType": "page",
+   "bucket": "en",
+   "rejectedOnDay": 37,
+   "rejectedAt": "2026-12-13 03:05 GMT+8"
+  },
+  {
+   "id": "wd:Q140620462",
+   "type": "essay",
+   "title": "In a Japanese Garden",
+   "titleZh": "在日本庭園裡",
+   "author": "Lafcadio Hearn",
+   "authorZh": "",
+   "country": "英國",
+   "year": "1892",
+   "lang": "en",
+   "languageZh": "英文",
+   "gender": "m",
+   "source": "https://en.wikisource.org/wiki/The_Atlantic_Monthly/Volume_70/Number_417/In_a_Japanese_Garden",
+   "sourceType": "page",
+   "bucket": "en",
+   "rejectedOnDay": 48,
+   "rejectedAt": "2026-12-13 03:05 GMT+8"
+  },
+  {
+   "id": "wd:Q5823898",
+   "type": "essay",
+   "title": "The Wisdom of Life",
+   "titleZh": "人生的智慧",
+   "author": "Arthur Schopenhauer",
+   "authorZh": "",
+   "country": "普魯士",
+   "year": "1851",
+   "lang": "de",
+   "languageZh": "德文",
+   "gender": "m",
+   "source": "https://en.wikisource.org/wiki/The_Wisdom_of_Life",
+   "sourceType": "page",
+   "bucket": "de",
+   "rejectedOnDay": 49,
+   "rejectedAt": "2026-12-13 03:05 GMT+8"
+  },
+  {
+   "id": "aoz:001084",
+   "type": "essay",
+   "title": "如是我聞",
+   "titleZh": "如是我聞",
+   "author": "太宰治",
+   "authorZh": "",
+   "country": "日本",
+   "year": "卒1948前",
+   "lang": "ja",
+   "languageZh": "日文",
+   "gender": "m",
+   "source": "https://www.aozora.gr.jp/cards/000035/card1084.html",
+   "sourceType": "page",
+   "bucket": "ja",
+   "rejectedOnDay": 56,
+   "rejectedAt": "2026-12-13 03:05 GMT+8"
+  },
+  {
+   "id": "wd:Q3962164",
+   "type": "essay",
+   "title": "The System of Economic Contradictions, or The Philosophy of Poverty",
+   "titleZh": "貧困的哲學",
+   "author": "Pierre-Joseph Proudhon",
+   "authorZh": "",
+   "country": "比利時",
+   "year": "1846",
+   "lang": "fr",
+   "languageZh": "法文",
+   "gender": "m",
+   "source": "https://fr.wikisource.org/wiki/Syst%C3%A8me_des_contradictions_%C3%A9conomiques_ou_Philosophie_de_la_mis%C3%A8re",
+   "sourceType": "page",
+   "bucket": "fr",
+   "rejectedOnDay": 58,
+   "rejectedAt": "2026-12-13 03:05 GMT+8"
+  },
+  {
+   "id": "wd:Q52078098",
+   "type": "story",
+   "title": "V rodině",
+   "titleZh": "在家庭裡",
+   "author": "Guy de Maupassant",
+   "authorZh": "",
+   "country": "法國",
+   "year": "1891",
+   "lang": "cs",
+   "languageZh": "捷克文",
+   "gender": "m",
+   "source": "https://cs.wikisource.org/wiki/Olivov%C3%BD_sad_a_jin%C3%A9_novelly/V_rodin%C4%9B",
+   "sourceType": "page",
+   "bucket": "cee",
+   "rejectedOnDay": 39,
+   "rejectedAt": "2026-12-13 03:06 GMT+8"
+  },
+  {
+   "id": "pg2944:16d2b386",
+   "type": "essay",
+   "title": "History",
+   "titleZh": "論歷史",
+   "author": "Ralph Waldo Emerson",
+   "authorZh": "愛默生",
+   "country": "美國",
+   "year": "",
+   "lang": "en",
+   "languageZh": "英文",
+   "gender": "m",
+   "source": "https://www.gutenberg.org/ebooks/2944",
+   "sourceType": "collection",
+   "bucket": "en",
+   "rejectedOnDay": 55,
+   "rejectedAt": "2026-12-13 03:09 GMT+8"
+  },
+  {
+   "id": "wd:Q1211539",
+   "type": "essay",
+   "title": "Monadology",
+   "titleZh": "單子論",
+   "author": "Gottfried Wilhelm Leibniz",
+   "authorZh": "",
+   "country": "德國（薩克森）",
+   "year": "1720",
+   "lang": "fr",
+   "languageZh": "法文",
+   "gender": "m",
+   "source": "https://fr.wikisource.org/wiki/Monadologie",
+   "sourceType": "page",
+   "bucket": "fr",
+   "rejectedOnDay": 31,
+   "rejectedAt": "2026-12-13 03:09 GMT+8"
+  },
+  {
+   "id": "aoz:001591",
+   "type": "essay",
+   "title": "かすかな声",
+   "titleZh": "微弱的聲音",
+   "author": "太宰治",
+   "authorZh": "",
+   "country": "日本",
+   "year": "1940",
+   "lang": "ja",
+   "languageZh": "日文",
+   "gender": "m",
+   "source": "https://www.aozora.gr.jp/cards/000035/card1591.html",
+   "sourceType": "page",
+   "bucket": "ja",
+   "rejectedOnDay": 31,
+   "rejectedAt": "2026-12-13 03:17 GMT+8"
+  },
+  {
+   "id": "pg70:46463b2e",
+   "type": "essay",
+   "title": "The End",
+   "titleZh": "終局",
+   "author": "Mark Twain",
+   "authorZh": "馬克·吐溫",
+   "country": "美國",
+   "year": "",
+   "lang": "en",
+   "languageZh": "英文",
+   "gender": "m",
+   "source": "https://www.gutenberg.org/ebooks/70",
+   "sourceType": "collection",
+   "bucket": "en",
+   "rejectedOnDay": 51,
+   "rejectedAt": "2026-12-20 03:03 GMT+8"
+  }
+ ]
 }
