@@ -3254,23 +3254,23 @@
   },
   {
    "day": 61,
-   "status": "planned",
+   "status": "ready",
    "works": [
     {
-     "id": "wd:Q117817980",
+     "id": "aoz:000306",
      "type": "story",
-     "title": "The Sapphire Goddess",
-     "titleZh": "藍寶石女神",
-     "author": "Nictzin Dyalhis",
+     "title": "おしゃれ童子",
+     "titleZh": "",
+     "author": "太宰治",
      "authorZh": "",
-     "country": "美國",
-     "year": "作者卒於1942",
-     "lang": "en",
-     "languageZh": "英文",
+     "country": "日本",
+     "year": "1939",
+     "lang": "ja",
+     "languageZh": "日文",
      "gender": "m",
-     "source": "https://en.wikisource.org/wiki/The_Sapphire_Goddess",
+     "source": "https://www.aozora.gr.jp/cards/000035/card306.html",
      "sourceType": "page",
-     "bucket": "en"
+     "bucket": "ja"
     },
     {
      "id": "wd:Q19183455",
@@ -3308,7 +3308,7 @@
   },
   {
    "day": 62,
-   "status": "planned",
+   "status": "ready",
    "works": [
     {
      "id": "wd:Q19231284",
@@ -3362,7 +3362,7 @@
   },
   {
    "day": 63,
-   "status": "planned",
+   "status": "ready",
    "works": [
     {
      "id": "man:45327a6d",
@@ -3416,7 +3416,7 @@
   },
   {
    "day": 64,
-   "status": "planned",
+   "status": "ready",
    "works": [
     {
      "id": "wd:Q24286889",
@@ -3470,23 +3470,23 @@
   },
   {
    "day": 65,
-   "status": "planned",
+   "status": "ready",
    "works": [
     {
-     "id": "wd:Q7742731",
+     "id": "aoz:055384",
      "type": "story",
-     "title": "The Isle of Pines",
-     "titleZh": "松島",
-     "author": "Henry Neville",
+     "title": "二つの失敗",
+     "titleZh": "",
+     "author": "徳田秋声",
      "authorZh": "",
-     "country": "英格蘭",
-     "year": "作者卒於1694",
-     "lang": "en",
-     "languageZh": "英文",
+     "country": "日本",
+     "year": "1931",
+     "lang": "ja",
+     "languageZh": "日文",
      "gender": "m",
-     "source": "https://en.wikisource.org/wiki/The_Isle_of_Pines_(Neville)",
+     "source": "https://www.aozora.gr.jp/cards/000023/card55384.html",
      "sourceType": "page",
-     "bucket": "en"
+     "bucket": "ja"
     },
     {
      "id": "wd:Q19156078",
@@ -3524,7 +3524,7 @@
   },
   {
    "day": 66,
-   "status": "planned",
+   "status": "ready",
    "works": [
     {
      "id": "man:94ff3e07",
@@ -3559,26 +3559,26 @@
      "bucket": "de"
     },
     {
-     "id": "wd:Q2693509",
+     "id": "aoz:042514",
      "type": "essay",
-     "title": "The Genius of Christianity",
-     "titleZh": "基督教真諦",
-     "author": "François-Auguste-René de Chateaubriand",
+     "title": "話の屑籠",
+     "titleZh": "",
+     "author": "豊島与志雄",
      "authorZh": "",
-     "country": "法國",
-     "year": "1802",
-     "lang": "fr",
-     "languageZh": "法文",
+     "country": "日本",
+     "year": "卒1955前",
+     "lang": "ja",
+     "languageZh": "日文",
      "gender": "m",
-     "source": "https://fr.wikisource.org/wiki/G%C3%A9nie_du_christianisme",
+     "source": "https://www.aozora.gr.jp/cards/000906/card42514.html",
      "sourceType": "page",
-     "bucket": "fr"
+     "bucket": "ja"
     }
    ]
   },
   {
    "day": 67,
-   "status": "planned",
+   "status": "ready",
    "works": [
     {
      "id": "wd:Q42889526",
@@ -3632,7 +3632,7 @@
   },
   {
    "day": 68,
-   "status": "planned",
+   "status": "ready",
    "works": [
     {
      "id": "wd:Q19218905",
@@ -3651,20 +3651,20 @@
      "bucket": "ru"
     },
     {
-     "id": "man:94573ae7",
+     "id": "sc:139",
      "type": "poem",
-     "title": "春の海",
-     "titleZh": "春之海",
-     "author": "Yosa Buson",
-     "authorZh": "與謝蕪村",
-     "country": "日本",
-     "year": "約1760",
-     "lang": "ja",
-     "languageZh": "日文",
+     "title": "蘇幕遮·碧雲天",
+     "titleZh": "蘇幕遮·碧雲天",
+     "author": "范仲淹",
+     "authorZh": "范仲淹",
+     "country": "中國（宋）",
+     "year": "",
+     "lang": "lzh",
+     "languageZh": "文言文",
      "gender": "m",
-     "source": "https://ja.wikisource.org/w/index.php?search=%E6%98%A5%E3%81%AE%E6%B5%B7+Yosa+Buson",
+     "source": "https://zh.wikisource.org/w/index.php?search=%E8%98%87%E5%B9%95%E9%81%AE%C2%B7%E7%A2%A7%E9%9B%B2%E5%A4%A9",
      "sourceType": "search",
-     "bucket": "ja"
+     "bucket": "zh"
     },
     {
      "id": "pg2048:1922f7c6",
@@ -3686,7 +3686,7 @@
   },
   {
    "day": 69,
-   "status": "planned",
+   "status": "ready",
    "works": [
     {
      "id": "man:dd94a966",
@@ -3740,7 +3740,7 @@
   },
   {
    "day": 70,
-   "status": "planned",
+   "status": "ready",
    "works": [
     {
      "id": "wd:Q8773912",
@@ -3794,7 +3794,7 @@
   },
   {
    "day": 71,
-   "status": "planned",
+   "status": "ready",
    "works": [
     {
      "id": "wd:Q19158527",
@@ -3848,7 +3848,7 @@
   },
   {
    "day": 72,
-   "status": "planned",
+   "status": "ready",
    "works": [
     {
      "id": "man:c567b06e",
@@ -3902,7 +3902,7 @@
   },
   {
    "day": 73,
-   "status": "planned",
+   "status": "ready",
    "works": [
     {
      "id": "man:d7d31643",
@@ -3956,7 +3956,7 @@
   },
   {
    "day": 74,
-   "status": "planned",
+   "status": "ready",
    "works": [
     {
      "id": "wd:Q125471596",
@@ -4010,23 +4010,23 @@
   },
   {
    "day": 75,
-   "status": "planned",
+   "status": "ready",
    "works": [
     {
-     "id": "wd:Q7742735",
+     "id": "aoz:024374",
      "type": "story",
-     "title": "The Isle of Voices",
-     "titleZh": "聲音之島",
-     "author": "Robert Louis Stevenson",
+     "title": "おにおん倶楽部",
+     "titleZh": "",
+     "author": "林芙美子",
      "authorZh": "",
-     "country": "英國",
-     "year": "1893",
-     "lang": "en",
-     "languageZh": "英文",
-     "gender": "m",
-     "source": "https://en.wikisource.org/wiki/The_Isle_of_Voices",
+     "country": "日本",
+     "year": "卒1951前",
+     "lang": "ja",
+     "languageZh": "日文",
+     "gender": "f",
+     "source": "https://www.aozora.gr.jp/cards/000291/card24374.html",
      "sourceType": "page",
-     "bucket": "en"
+     "bucket": "ja"
     },
     {
      "id": "wd:Q19138300",
@@ -4064,7 +4064,7 @@
   },
   {
    "day": 76,
-   "status": "planned",
+   "status": "ready",
    "works": [
     {
      "id": "aoz:058341",
@@ -4118,7 +4118,7 @@
   },
   {
    "day": 77,
-   "status": "planned",
+   "status": "ready",
    "works": [
     {
      "id": "wd:Q19180667",
@@ -4153,26 +4153,26 @@
      "bucket": "fr"
     },
     {
-     "id": "wd:Q246289",
+     "id": "aoz:058312",
      "type": "essay",
-     "title": "De Oratore",
-     "titleZh": "論演說家",
-     "author": "Cicero",
+     "title": "青年僧と叡山の老爺",
+     "titleZh": "",
+     "author": "若山牧水",
      "authorZh": "",
-     "country": "古羅馬",
-     "year": "作者卒於前42",
-     "lang": "la",
-     "languageZh": "拉丁文",
+     "country": "日本",
+     "year": "卒1928前",
+     "lang": "ja",
+     "languageZh": "日文",
      "gender": "m",
-     "source": "https://la.wikisource.org/wiki/De_oratore",
+     "source": "https://www.aozora.gr.jp/cards/000162/card58312.html",
      "sourceType": "page",
-     "bucket": "classical"
+     "bucket": "ja"
     }
    ]
   },
   {
    "day": 78,
-   "status": "planned",
+   "status": "ready",
    "works": [
     {
      "id": "man:1fd68fe8",
@@ -4226,7 +4226,7 @@
   },
   {
    "day": 79,
-   "status": "planned",
+   "status": "ready",
    "works": [
     {
      "id": "aoz:042203",
@@ -4280,7 +4280,7 @@
   },
   {
    "day": 80,
-   "status": "planned",
+   "status": "ready",
    "works": [
     {
      "id": "wd:Q18339901",
@@ -4299,42 +4299,42 @@
      "bucket": "fr"
     },
     {
-     "id": "wd:Q19096572",
+     "id": "sc:143",
      "type": "poem",
-     "title": "Resignation",
-     "titleZh": "順從",
-     "author": "Edward Young",
-     "authorZh": "",
-     "country": "英國",
-     "year": "作者卒於1765",
-     "lang": "en",
-     "languageZh": "英文",
+     "title": "採蓮令·月華收",
+     "titleZh": "採蓮令·月華收",
+     "author": "柳永",
+     "authorZh": "柳永",
+     "country": "中國（宋）",
+     "year": "",
+     "lang": "lzh",
+     "languageZh": "文言文",
      "gender": "m",
-     "source": "https://en.wikisource.org/wiki/Resignation_(Young)",
-     "sourceType": "page",
-     "bucket": "en"
+     "source": "https://zh.wikisource.org/w/index.php?search=%E6%8E%A1%E8%93%AE%E4%BB%A4%C2%B7%E6%9C%88%E8%8F%AF%E6%94%B6",
+     "sourceType": "search",
+     "bucket": "zh"
     },
     {
-     "id": "man:3dd9b0fb",
+     "id": "aoz:050911",
      "type": "essay",
-     "title": "L'Enracinement (opening)",
-     "titleZh": "扎根（開篇）",
-     "author": "Simone Weil",
-     "authorZh": "西蒙娜·韋伊",
-     "country": "法國",
-     "year": "1949",
-     "lang": "fr",
-     "languageZh": "法文",
-     "gender": "f",
-     "source": "https://fr.wikisource.org/w/index.php?search=L%27Enracinement+Simone+Weil",
-     "sourceType": "search",
-     "bucket": "fr"
+     "title": "訳本ファウストについて",
+     "titleZh": "",
+     "author": "森鴎外",
+     "authorZh": "",
+     "country": "日本",
+     "year": "卒1922前",
+     "lang": "ja",
+     "languageZh": "日文",
+     "gender": "m",
+     "source": "https://www.aozora.gr.jp/cards/000129/card50911.html",
+     "sourceType": "page",
+     "bucket": "ja"
     }
    ]
   },
   {
    "day": 81,
-   "status": "planned",
+   "status": "ready",
    "works": [
     {
      "id": "wd:Q106393758",
@@ -4388,7 +4388,7 @@
   },
   {
    "day": 82,
-   "status": "planned",
+   "status": "ready",
    "works": [
     {
      "id": "man:f6c9f56b",
@@ -4442,7 +4442,7 @@
   },
   {
    "day": 83,
-   "status": "planned",
+   "status": "ready",
    "works": [
     {
      "id": "wd:Q115922795",
@@ -4496,7 +4496,7 @@
   },
   {
    "day": 84,
-   "status": "planned",
+   "status": "ready",
    "works": [
     {
      "id": "wd:Q104776063",
@@ -4531,26 +4531,26 @@
      "bucket": "de"
     },
     {
-     "id": "wd:Q104416085",
+     "id": "aoz:059326",
      "type": "essay",
-     "title": "Birds and bees, essays",
-     "titleZh": "鳥與蜂（散文集）",
-     "author": "John Burroughs",
+     "title": "芥川君との交際について",
+     "titleZh": "關於與芥川君的交往",
+     "author": "萩原朔太郎",
      "authorZh": "",
-     "country": "美國",
-     "year": "1879",
-     "lang": "en",
-     "languageZh": "英文",
+     "country": "日本",
+     "year": "1935",
+     "lang": "ja",
+     "languageZh": "日文",
      "gender": "m",
-     "source": "https://en.wikisource.org/wiki/Birds_and_bees,_essays",
+     "source": "https://www.aozora.gr.jp/cards/000067/card59326.html",
      "sourceType": "page",
-     "bucket": "en"
+     "bucket": "ja"
     }
    ]
   },
   {
    "day": 85,
-   "status": "planned",
+   "status": "ready",
    "works": [
     {
      "id": "wd:Q19857544",
@@ -4604,7 +4604,7 @@
   },
   {
    "day": 86,
-   "status": "planned",
+   "status": "ready",
    "works": [
     {
      "id": "wd:Q17480820",
@@ -4658,7 +4658,7 @@
   },
   {
    "day": 87,
-   "status": "planned",
+   "status": "ready",
    "works": [
     {
      "id": "man:ea1c5fb4",
@@ -4712,7 +4712,7 @@
   },
   {
    "day": 88,
-   "status": "planned",
+   "status": "ready",
    "works": [
     {
      "id": "wd:Q10787554",
@@ -4766,7 +4766,7 @@
   },
   {
    "day": 89,
-   "status": "planned",
+   "status": "ready",
    "works": [
     {
      "id": "wd:Q19090898",
@@ -4801,42 +4801,42 @@
      "bucket": "ja"
     },
     {
-     "id": "wd:Q7285564",
+     "id": "aoz:052838",
      "type": "essay",
-     "title": "Raja Yoga",
-     "titleZh": "王者瑜伽",
-     "author": "Swami Vivekananda",
+     "title": "好日の記",
+     "titleZh": "好日之記",
+     "author": "牧野信一",
      "authorZh": "",
-     "country": "印度",
-     "year": "1896",
-     "lang": "bn",
-     "languageZh": "孟加拉文",
+     "country": "日本",
+     "year": "1935",
+     "lang": "ja",
+     "languageZh": "日文",
      "gender": "m",
-     "source": "https://bn.wikisource.org/wiki/%E0%A6%B0%E0%A6%9A%E0%A6%A8%E0%A6%BE:%E0%A6%B0%E0%A6%BE%E0%A6%9C%E0%A6%AF%E0%A7%8B%E0%A6%97",
+     "source": "https://www.aozora.gr.jp/cards/000183/card52838.html",
      "sourceType": "page",
-     "bucket": "india"
+     "bucket": "ja"
     }
    ]
   },
   {
    "day": 90,
-   "status": "planned",
+   "status": "ready",
    "works": [
     {
-     "id": "man:97e01b82",
+     "id": "aoz:001062",
      "type": "story",
-     "title": "Ali Baba and the Forty Thieves",
-     "titleZh": "阿里巴巴與四十大盜",
-     "author": "Anonymous (One Thousand and One Nights)",
-     "authorZh": "《一千零一夜》",
-     "country": "阿拉伯",
-     "year": "1709",
-     "lang": "fr",
-     "languageZh": "法文",
-     "gender": "o",
-     "source": "https://fr.wikisource.org/w/index.php?search=Ali+Baba+and+the+Forty+Thieves+Anonymous+%28One+Thousand+and+One+Nights%29",
-     "sourceType": "search",
-     "bucket": "fr"
+     "title": "半七捕物帳　41 一つ目小僧",
+     "titleZh": "",
+     "author": "岡本綺堂",
+     "authorZh": "",
+     "country": "日本",
+     "year": "卒1939前",
+     "lang": "ja",
+     "languageZh": "日文",
+     "gender": "m",
+     "source": "https://www.aozora.gr.jp/cards/000082/card1062.html",
+     "sourceType": "page",
+     "bucket": "ja"
     },
     {
      "id": "ts:272",
@@ -4855,20 +4855,20 @@
      "bucket": "zh"
     },
     {
-     "id": "wd:Q16506950",
+     "id": "aoz:048864",
      "type": "essay",
-     "title": "Two Tactics of Social Democracy in the Social Revolution",
-     "titleZh": "社會民主黨在民主革命中的兩種策略",
-     "author": "Vladimir Lenin",
+     "title": "心の絵",
+     "titleZh": "",
+     "author": "田山花袋",
      "authorZh": "",
-     "country": "俄國",
-     "year": "1905",
-     "lang": "ru",
-     "languageZh": "俄文",
+     "country": "日本",
+     "year": "1920",
+     "lang": "ja",
+     "languageZh": "日文",
      "gender": "m",
-     "source": "https://ru.wikisource.org/wiki/%D0%94%D0%B2%D0%B5_%D1%82%D0%B0%D0%BA%D1%82%D0%B8%D0%BA%D0%B8_%D1%81%D0%BE%D1%86%D0%B8%D0%B0%D0%BB-%D0%B4%D0%B5%D0%BC%D0%BE%D0%BA%D1%80%D0%B0%D1%82%D0%B8%D0%B8_%D0%B2_%D0%B4%D0%B5%D0%BC%D0%BE%D0%BA%D1%80%D0%B0%D1%82%D0%B8%D1%87%D0%B5%D1%81%D0%BA%D0%BE%D0%B9_%D1%80%D0%B5%D0%B2%D0%BE%D0%BB%D1%8E%D1%86%D0%B8%D0%B8_(%D0%9B%D0%B5%D0%BD%D0%B8%D0%BD)",
+     "source": "https://www.aozora.gr.jp/cards/000214/card48864.html",
      "sourceType": "page",
-     "bucket": "ru"
+     "bucket": "ja"
     }
    ]
   },
@@ -54016,22 +54016,6 @@
  "reserve": {
   "story": [
    {
-    "id": "aoz:000306",
-    "type": "story",
-    "title": "おしゃれ童子",
-    "titleZh": "",
-    "author": "太宰治",
-    "authorZh": "",
-    "country": "日本",
-    "year": "1939",
-    "lang": "ja",
-    "languageZh": "日文",
-    "gender": "m",
-    "source": "https://www.aozora.gr.jp/cards/000035/card306.html",
-    "sourceType": "page",
-    "bucket": "ja"
-   },
-   {
     "id": "aoz:045359",
     "type": "story",
     "title": "剥製",
@@ -54064,38 +54048,6 @@
     "bucket": "ja"
    },
    {
-    "id": "aoz:055384",
-    "type": "story",
-    "title": "二つの失敗",
-    "titleZh": "",
-    "author": "徳田秋声",
-    "authorZh": "",
-    "country": "日本",
-    "year": "1931",
-    "lang": "ja",
-    "languageZh": "日文",
-    "gender": "m",
-    "source": "https://www.aozora.gr.jp/cards/000023/card55384.html",
-    "sourceType": "page",
-    "bucket": "ja"
-   },
-   {
-    "id": "aoz:024374",
-    "type": "story",
-    "title": "おにおん倶楽部",
-    "titleZh": "",
-    "author": "林芙美子",
-    "authorZh": "",
-    "country": "日本",
-    "year": "卒1951前",
-    "lang": "ja",
-    "languageZh": "日文",
-    "gender": "f",
-    "source": "https://www.aozora.gr.jp/cards/000291/card24374.html",
-    "sourceType": "page",
-    "bucket": "ja"
-   },
-   {
     "id": "aoz:000921",
     "type": "story",
     "title": "怪夢",
@@ -54108,22 +54060,6 @@
     "languageZh": "日文",
     "gender": "m",
     "source": "https://www.aozora.gr.jp/cards/000096/card921.html",
-    "sourceType": "page",
-    "bucket": "ja"
-   },
-   {
-    "id": "aoz:001062",
-    "type": "story",
-    "title": "半七捕物帳　41 一つ目小僧",
-    "titleZh": "",
-    "author": "岡本綺堂",
-    "authorZh": "",
-    "country": "日本",
-    "year": "卒1939前",
-    "lang": "ja",
-    "languageZh": "日文",
-    "gender": "m",
-    "source": "https://www.aozora.gr.jp/cards/000082/card1062.html",
     "sourceType": "page",
     "bucket": "ja"
    },
@@ -58673,38 +58609,6 @@
    }
   ],
   "poem": [
-   {
-    "id": "sc:139",
-    "type": "poem",
-    "title": "蘇幕遮·碧雲天",
-    "titleZh": "蘇幕遮·碧雲天",
-    "author": "范仲淹",
-    "authorZh": "范仲淹",
-    "country": "中國（宋）",
-    "year": "",
-    "lang": "lzh",
-    "languageZh": "文言文",
-    "gender": "m",
-    "source": "https://zh.wikisource.org/w/index.php?search=%E8%98%87%E5%B9%95%E9%81%AE%C2%B7%E7%A2%A7%E9%9B%B2%E5%A4%A9",
-    "sourceType": "search",
-    "bucket": "zh"
-   },
-   {
-    "id": "sc:143",
-    "type": "poem",
-    "title": "採蓮令·月華收",
-    "titleZh": "採蓮令·月華收",
-    "author": "柳永",
-    "authorZh": "柳永",
-    "country": "中國（宋）",
-    "year": "",
-    "lang": "lzh",
-    "languageZh": "文言文",
-    "gender": "m",
-    "source": "https://zh.wikisource.org/w/index.php?search=%E6%8E%A1%E8%93%AE%E4%BB%A4%C2%B7%E6%9C%88%E8%8F%AF%E6%94%B6",
-    "sourceType": "search",
-    "bucket": "zh"
-   },
    {
     "id": "ts:86",
     "type": "poem",
@@ -63492,54 +63396,6 @@
     "bucket": "ja"
    },
    {
-    "id": "aoz:042514",
-    "type": "essay",
-    "title": "話の屑籠",
-    "titleZh": "",
-    "author": "豊島与志雄",
-    "authorZh": "",
-    "country": "日本",
-    "year": "卒1955前",
-    "lang": "ja",
-    "languageZh": "日文",
-    "gender": "m",
-    "source": "https://www.aozora.gr.jp/cards/000906/card42514.html",
-    "sourceType": "page",
-    "bucket": "ja"
-   },
-   {
-    "id": "aoz:058312",
-    "type": "essay",
-    "title": "青年僧と叡山の老爺",
-    "titleZh": "",
-    "author": "若山牧水",
-    "authorZh": "",
-    "country": "日本",
-    "year": "卒1928前",
-    "lang": "ja",
-    "languageZh": "日文",
-    "gender": "m",
-    "source": "https://www.aozora.gr.jp/cards/000162/card58312.html",
-    "sourceType": "page",
-    "bucket": "ja"
-   },
-   {
-    "id": "aoz:050911",
-    "type": "essay",
-    "title": "訳本ファウストについて",
-    "titleZh": "",
-    "author": "森鴎外",
-    "authorZh": "",
-    "country": "日本",
-    "year": "卒1922前",
-    "lang": "ja",
-    "languageZh": "日文",
-    "gender": "m",
-    "source": "https://www.aozora.gr.jp/cards/000129/card50911.html",
-    "sourceType": "page",
-    "bucket": "ja"
-   },
-   {
     "id": "aoz:047947",
     "type": "essay",
     "title": "「浴泉記」など",
@@ -63572,22 +63428,6 @@
     "bucket": "ja"
    },
    {
-    "id": "aoz:059326",
-    "type": "essay",
-    "title": "芥川君との交際について",
-    "titleZh": "關於與芥川君的交往",
-    "author": "萩原朔太郎",
-    "authorZh": "",
-    "country": "日本",
-    "year": "1935",
-    "lang": "ja",
-    "languageZh": "日文",
-    "gender": "m",
-    "source": "https://www.aozora.gr.jp/cards/000067/card59326.html",
-    "sourceType": "page",
-    "bucket": "ja"
-   },
-   {
     "id": "aoz:052812",
     "type": "essay",
     "title": "嘆きの谷で拾つた懐疑の花びら",
@@ -63600,22 +63440,6 @@
     "languageZh": "日文",
     "gender": "m",
     "source": "https://www.aozora.gr.jp/cards/000183/card52812.html",
-    "sourceType": "page",
-    "bucket": "ja"
-   },
-   {
-    "id": "aoz:052838",
-    "type": "essay",
-    "title": "好日の記",
-    "titleZh": "好日之記",
-    "author": "牧野信一",
-    "authorZh": "",
-    "country": "日本",
-    "year": "1935",
-    "lang": "ja",
-    "languageZh": "日文",
-    "gender": "m",
-    "source": "https://www.aozora.gr.jp/cards/000183/card52838.html",
     "sourceType": "page",
     "bucket": "ja"
    },
@@ -63760,22 +63584,6 @@
     "languageZh": "日文",
     "gender": "f",
     "source": "https://www.aozora.gr.jp/cards/000885/card3644.html",
-    "sourceType": "page",
-    "bucket": "ja"
-   },
-   {
-    "id": "aoz:048864",
-    "type": "essay",
-    "title": "心の絵",
-    "titleZh": "",
-    "author": "田山花袋",
-    "authorZh": "",
-    "country": "日本",
-    "year": "1920",
-    "lang": "ja",
-    "languageZh": "日文",
-    "gender": "m",
-    "source": "https://www.aozora.gr.jp/cards/000214/card48864.html",
     "sourceType": "page",
     "bucket": "ja"
    },
@@ -68459,6 +68267,222 @@
    "bucket": "en",
    "rejectedOnDay": 51,
    "rejectedAt": "2026-12-20 03:03 GMT+8"
+  },
+  {
+   "id": "wd:Q117817980",
+   "type": "story",
+   "title": "The Sapphire Goddess",
+   "titleZh": "藍寶石女神",
+   "author": "Nictzin Dyalhis",
+   "authorZh": "",
+   "country": "美國",
+   "year": "作者卒於1942",
+   "lang": "en",
+   "languageZh": "英文",
+   "gender": "m",
+   "source": "https://en.wikisource.org/wiki/The_Sapphire_Goddess",
+   "sourceType": "page",
+   "bucket": "en",
+   "rejectedOnDay": 61,
+   "rejectedAt": "2026-12-27 03:10 GMT+8"
+  },
+  {
+   "id": "wd:Q7742731",
+   "type": "story",
+   "title": "The Isle of Pines",
+   "titleZh": "松島",
+   "author": "Henry Neville",
+   "authorZh": "",
+   "country": "英格蘭",
+   "year": "作者卒於1694",
+   "lang": "en",
+   "languageZh": "英文",
+   "gender": "m",
+   "source": "https://en.wikisource.org/wiki/The_Isle_of_Pines_(Neville)",
+   "sourceType": "page",
+   "bucket": "en",
+   "rejectedOnDay": 65,
+   "rejectedAt": "2026-12-27 03:10 GMT+8"
+  },
+  {
+   "id": "wd:Q7742735",
+   "type": "story",
+   "title": "The Isle of Voices",
+   "titleZh": "聲音之島",
+   "author": "Robert Louis Stevenson",
+   "authorZh": "",
+   "country": "英國",
+   "year": "1893",
+   "lang": "en",
+   "languageZh": "英文",
+   "gender": "m",
+   "source": "https://en.wikisource.org/wiki/The_Isle_of_Voices",
+   "sourceType": "page",
+   "bucket": "en",
+   "rejectedOnDay": 75,
+   "rejectedAt": "2026-12-27 03:10 GMT+8"
+  },
+  {
+   "id": "man:97e01b82",
+   "type": "story",
+   "title": "Ali Baba and the Forty Thieves",
+   "titleZh": "阿里巴巴與四十大盜",
+   "author": "Anonymous (One Thousand and One Nights)",
+   "authorZh": "《一千零一夜》",
+   "country": "阿拉伯",
+   "year": "1709",
+   "lang": "fr",
+   "languageZh": "法文",
+   "gender": "o",
+   "source": "https://fr.wikisource.org/w/index.php?search=Ali+Baba+and+the+Forty+Thieves+Anonymous+%28One+Thousand+and+One+Nights%29",
+   "sourceType": "search",
+   "bucket": "fr",
+   "rejectedOnDay": 90,
+   "rejectedAt": "2026-12-27 03:10 GMT+8"
+  },
+  {
+   "id": "man:94573ae7",
+   "type": "poem",
+   "title": "春の海",
+   "titleZh": "春之海",
+   "author": "Yosa Buson",
+   "authorZh": "與謝蕪村",
+   "country": "日本",
+   "year": "約1760",
+   "lang": "ja",
+   "languageZh": "日文",
+   "gender": "m",
+   "source": "https://ja.wikisource.org/w/index.php?search=%E6%98%A5%E3%81%AE%E6%B5%B7+Yosa+Buson",
+   "sourceType": "search",
+   "bucket": "ja",
+   "rejectedOnDay": 68,
+   "rejectedAt": "2026-12-27 03:10 GMT+8"
+  },
+  {
+   "id": "wd:Q2693509",
+   "type": "essay",
+   "title": "The Genius of Christianity",
+   "titleZh": "基督教真諦",
+   "author": "François-Auguste-René de Chateaubriand",
+   "authorZh": "",
+   "country": "法國",
+   "year": "1802",
+   "lang": "fr",
+   "languageZh": "法文",
+   "gender": "m",
+   "source": "https://fr.wikisource.org/wiki/G%C3%A9nie_du_christianisme",
+   "sourceType": "page",
+   "bucket": "fr",
+   "rejectedOnDay": 66,
+   "rejectedAt": "2026-12-27 03:10 GMT+8"
+  },
+  {
+   "id": "wd:Q246289",
+   "type": "essay",
+   "title": "De Oratore",
+   "titleZh": "論演說家",
+   "author": "Cicero",
+   "authorZh": "",
+   "country": "古羅馬",
+   "year": "作者卒於前42",
+   "lang": "la",
+   "languageZh": "拉丁文",
+   "gender": "m",
+   "source": "https://la.wikisource.org/wiki/De_oratore",
+   "sourceType": "page",
+   "bucket": "classical",
+   "rejectedOnDay": 77,
+   "rejectedAt": "2026-12-27 03:10 GMT+8"
+  },
+  {
+   "id": "man:3dd9b0fb",
+   "type": "essay",
+   "title": "L'Enracinement (opening)",
+   "titleZh": "扎根（開篇）",
+   "author": "Simone Weil",
+   "authorZh": "西蒙娜·韋伊",
+   "country": "法國",
+   "year": "1949",
+   "lang": "fr",
+   "languageZh": "法文",
+   "gender": "f",
+   "source": "https://fr.wikisource.org/w/index.php?search=L%27Enracinement+Simone+Weil",
+   "sourceType": "search",
+   "bucket": "fr",
+   "rejectedOnDay": 80,
+   "rejectedAt": "2026-12-27 03:10 GMT+8"
+  },
+  {
+   "id": "wd:Q104416085",
+   "type": "essay",
+   "title": "Birds and bees, essays",
+   "titleZh": "鳥與蜂（散文集）",
+   "author": "John Burroughs",
+   "authorZh": "",
+   "country": "美國",
+   "year": "1879",
+   "lang": "en",
+   "languageZh": "英文",
+   "gender": "m",
+   "source": "https://en.wikisource.org/wiki/Birds_and_bees,_essays",
+   "sourceType": "page",
+   "bucket": "en",
+   "rejectedOnDay": 84,
+   "rejectedAt": "2026-12-27 03:10 GMT+8"
+  },
+  {
+   "id": "wd:Q7285564",
+   "type": "essay",
+   "title": "Raja Yoga",
+   "titleZh": "王者瑜伽",
+   "author": "Swami Vivekananda",
+   "authorZh": "",
+   "country": "印度",
+   "year": "1896",
+   "lang": "bn",
+   "languageZh": "孟加拉文",
+   "gender": "m",
+   "source": "https://bn.wikisource.org/wiki/%E0%A6%B0%E0%A6%9A%E0%A6%A8%E0%A6%BE:%E0%A6%B0%E0%A6%BE%E0%A6%9C%E0%A6%AF%E0%A7%8B%E0%A6%97",
+   "sourceType": "page",
+   "bucket": "india",
+   "rejectedOnDay": 89,
+   "rejectedAt": "2026-12-27 03:10 GMT+8"
+  },
+  {
+   "id": "wd:Q16506950",
+   "type": "essay",
+   "title": "Two Tactics of Social Democracy in the Social Revolution",
+   "titleZh": "社會民主黨在民主革命中的兩種策略",
+   "author": "Vladimir Lenin",
+   "authorZh": "",
+   "country": "俄國",
+   "year": "1905",
+   "lang": "ru",
+   "languageZh": "俄文",
+   "gender": "m",
+   "source": "https://ru.wikisource.org/wiki/%D0%94%D0%B2%D0%B5_%D1%82%D0%B0%D0%BA%D1%82%D0%B8%D0%BA%D0%B8_%D1%81%D0%BE%D1%86%D0%B8%D0%B0%D0%BB-%D0%B4%D0%B5%D0%BC%D0%BE%D0%BA%D1%80%D0%B0%D1%82%D0%B8%D0%B8_%D0%B2_%D0%B4%D0%B5%D0%BC%D0%BE%D0%BA%D1%80%D0%B0%D1%82%D0%B8%D1%87%D0%B5%D1%81%D0%BA%D0%BE%D0%B9_%D1%80%D0%B5%D0%B2%D0%BE%D0%BB%D1%8E%D1%86%D0%B8%D0%B8_(%D0%9B%D0%B5%D0%BD%D0%B8%D0%BD)",
+   "sourceType": "page",
+   "bucket": "ru",
+   "rejectedOnDay": 90,
+   "rejectedAt": "2026-12-27 03:10 GMT+8"
+  },
+  {
+   "id": "wd:Q19096572",
+   "type": "poem",
+   "title": "Resignation",
+   "titleZh": "順從",
+   "author": "Edward Young",
+   "authorZh": "",
+   "country": "英國",
+   "year": "作者卒於1765",
+   "lang": "en",
+   "languageZh": "英文",
+   "gender": "m",
+   "source": "https://en.wikisource.org/wiki/Resignation_(Young)",
+   "sourceType": "page",
+   "bucket": "en",
+   "rejectedOnDay": 80,
+   "rejectedAt": "2026-12-27 03:11 GMT+8"
   }
  ]
 }
