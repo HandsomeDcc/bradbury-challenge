@@ -29,3 +29,9 @@ details.settings { margin-top:32px; border-top:4px solid var(--fg); padding-top:
 details.settings summary { font-size:20px; font-weight:800; cursor:pointer; min-height:44px; line-height:1.8; }
 .bar .btn { padding:10px 8px; }
 #chapterNav .btn { max-width:none; }
+
+.ver-switch { display:flex; gap:8px; margin:12px 0 8px; }
+.ver-switch .btn { flex:1; min-height:44px; }
+.bh-label { margin:4px 0 10px; font-weight:800; font-size:16px; }
+.bh-note, .bh-tocnote { margin:8px 0 4px; line-height:1.6; }
+.toc .bh-mark { flex:0 0 auto; margin-left:auto; font-size:13px; font-weight:800; border:1px solid var(--border); border-radius:999px; padding:1px 8px; line-height:1.6; }

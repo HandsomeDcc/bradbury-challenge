@@ -8,6 +8,7 @@
 
   var SETTINGS_KEY = "bradbury-challenge-prototype-v1";
   var PROGRESS_KEY = "bradbury-classics-progress-v1";
+  var BAIHUA_KEY = "bradbury-classics-baihua-v1";
   var THEMES = [
     { id: "paper", label: "白底黑字", bg: "#ffffff", fg: "#111111", border: "#6f6a62" },
     { id: "night", label: "黑底白字", bg: "#121212", fg: "#f4f4f4", border: "#9a9a9a" },
@@ -162,6 +163,19 @@
 
   function chapterLabel(c) { return c.title; }
 
+  /* ---------- 原文／白話 ---------- */
+  function loadBaihuaPref(book) {
+    var p = readJSON(BAIHUA_KEY);
+    return p[book] === "bh" ? "bh" : "orig";
+  }
+  function saveBaihuaPref(book, mode) {
+    try {
+      var p = readJSON(BAIHUA_KEY);
+      p[book] = mode === "bh" ? "bh" : "orig";
+      localStorage.setItem(BAIHUA_KEY, JSON.stringify(p));
+    } catch (e) {}
+  }
+
   /* ---------- 名著書目 ---------- */
   function booksPage() {
     var box = document.getElementById("bookList");
@@ -219,7 +233,44 @@
       for (var i = 0; i < toc.chapters.length; i++) if (toc.chapters[i].id === id) return i;
       return -1;
     }
-    function hrefOf(id) { return "?c=" + encodeURIComponent(id); }
+    var wantBh = false;
+    var baihua = null;
+    var baihuaError = false;
+    var bhCache = {};
+
+    function hasBaihua(id) {
+      return !!(toc.baihua && toc.baihua.indexOf(id) >= 0);
+    }
+    function hrefOf(id) {
+      var q = "?c=" + encodeURIComponent(id);
+      if (wantBh) q += "&v=bh";
+      return q;
+    }
+    function setVersion(mode) {
+      wantBh = mode === "bh";
+      saveBaihuaPref(book, wantBh ? "bh" : "orig");
+      if (currentId) {
+        var u = new URL(location.href);
+        u.searchParams.set("c", currentId);
+        u.searchParams.set("v", wantBh ? "bh" : "orig");
+        history.replaceState(null, "", u.pathname + u.search);
+      }
+      route(false);
+    }
+    function versionSwitch() {
+      var box = el("div", "ver-switch");
+      box.setAttribute("role", "group");
+      box.setAttribute("aria-label", "原文或白話");
+      [["原文", "orig"], ["白話", "bh"]].forEach(function (x) {
+        var on = (x[1] === "bh") === wantBh;
+        var b = zh(el("button", "btn" + (on ? " on" : "")), x[0]);
+        b.type = "button";
+        b.setAttribute("aria-pressed", on ? "true" : "false");
+        b.addEventListener("click", function () { setVersion(x[1]); });
+        box.appendChild(b);
+      });
+      return box;
+    }
 
     function renderToc() {
       nav.hidden = true;
@@ -242,6 +293,9 @@
         start.href = hrefOf(toc.chapters[0].id);
         view.appendChild(start);
       }
+      if (toc.baihua && toc.baihua.length) {
+        view.appendChild(zh(el("p", "small bh-tocnote"), "標有「白話」的回目有本站白話。白話目前只有引首和第 1–10 回。"));
+      }
       view.appendChild(zh(el("h2", "sect"), "目錄"));
       var ol = el("ol", "toc");
       toc.chapters.forEach(function (c) {
@@ -254,6 +308,7 @@
         } else {
           link.textContent = trw(c.title);
         }
+        if (hasBaihua(c.id)) link.appendChild(zh(el("span", "bh-mark"), "白話"));
         link.href = hrefOf(c.id);
         item.appendChild(link);
         ol.appendChild(item);
@@ -294,13 +349,24 @@
       var info = toc.chapters[i];
       view.appendChild(el("h1", "chapter-title", trw(info.title.replace(/\u3000+/g, " "))));
       document.documentElement.setAttribute("data-title-src", info.title + "｜" + toc.title);
+      view.appendChild(versionSwitch());
+      var available = hasBaihua(currentId);
+      var showingBh = wantBh && available && !!baihua && !baihuaError;
+      if (wantBh && !available) {
+        view.appendChild(zh(el("p", "small bh-note"), "這一回還沒有白話。白話目前只有引首和第 1–10 回，先顯示原文。"));
+      } else if (wantBh && available && baihuaError) {
+        view.appendChild(zh(el("p", "small bh-note"), "白話載入失敗，先顯示原文。"));
+      } else if (showingBh) {
+        view.appendChild(zh(el("p", "bh-label"), baihua.label || "本站白話"));
+      }
       if (chapterError) {
         view.appendChild(zh(el("p", "panel"), "這一回載入失敗，請檢查網路後重新整理。"));
-      } else if (!chapter) {
+      } else if (!chapter || (wantBh && available && !baihua && !baihuaError)) {
         view.appendChild(zh(el("p", "panel"), "載入中……"));
       } else {
+        var shown = showingBh ? baihua : chapter;
         var text = el("div", "text");
-        chapter.blocks.forEach(function (b) {
+        shown.blocks.forEach(function (b) {
           if (b.t === "v") {
             var v = el("div", "verse");
             b.lines.forEach(function (ln) { v.appendChild(el("div", "", trw(ln))); });
@@ -322,6 +388,7 @@
       view.appendChild(end);
       if (chapter) {
         var src = el("p", "small srcnote");
+        if (showingBh) src.appendChild(zh(el("span"), "本站白話：依下列公有領域原文翻譯。"));
         src.appendChild(zh(el("span"), "來源："));
         var sa = el("a", "", tr(toc.sourceName) + "．" + trw(toc.edition));
         sa.href = chapter.source || toc.source; sa.target = "_blank"; sa.rel = "noopener noreferrer";
@@ -333,8 +400,13 @@
     }
 
     function route(scroll) {
-      var id = new URLSearchParams(location.search).get("c");
+      var params = new URLSearchParams(location.search);
+      var id = params.get("c");
+      var v = params.get("v");
+      if (v === "bh" || v === "orig") saveBaihuaPref(book, v);
+      wantBh = (v === "bh" || v === "orig") ? v === "bh" : loadBaihuaPref(book) === "bh";
       chapter = null; chapterError = false;
+      baihua = null; baihuaError = false;
       if (!id || findIndex(id) < 0) {
         currentId = null;
         rerender = renderToc;
@@ -352,7 +424,21 @@
         cache[id] = d;
         if (currentId !== id) return;
         chapter = d;
-        renderChapter();
+        if (wantBh && hasBaihua(id)) {
+          var bhLoad = bhCache[id] ? Promise.resolve(bhCache[id]) : getJSON("bh/" + encodeURIComponent(id) + ".json");
+          bhLoad.then(function (bd) {
+            bhCache[id] = bd;
+            if (currentId !== id) return;
+            baihua = bd;
+            renderChapter();
+          }).catch(function () {
+            if (currentId !== id) return;
+            baihuaError = true;
+            renderChapter();
+          });
+        } else {
+          renderChapter();
+        }
         // 預先載入下一回，翻頁更快
         var i = findIndex(id);
         if (i < toc.chapters.length - 1) {

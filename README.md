@@ -92,6 +92,20 @@ python3 scripts/add_batch.py todo --count 30     # 列出下一批 90 篇與原�
 3. 在 `classics/books.json` 的 `books` 加一筆，`path` 填 `sanguo/`。
 4. 本機 `python3 -m http.server` 檢查後 commit、push。
 
+### 白話（本站白話）
+
+《水滸傳》閱讀頁有「原文／白話」切換。選擇記在 localStorage `bradbury-classics-baihua-v1`（和首頁設定分開，首頁存檔不會蓋掉）。網址也可以直接指定：`classics/shuihu/?c=001&v=bh` 開白話，`?c=001&v=orig` 開原文。
+
+白話一回一個檔，放在 `classics/shuihu/bh/<回代號>.json`，只有切到白話、而且這一回有白話時才載入。格式和原文相同，另加 `"label": "本站白話"`。哪些回有白話，寫在 `toc.json` 的 `baihua` 陣列（目前是 `yinshou` 和 `001`–`010`）。目錄會在這些回目旁標「白話」。沒有白話的回，若讀者選了白話，會顯示原文，並註明白話目前只到第 10 回。
+
+要再加一回白話（例如第 11 回）：
+
+1. 只根據 `classics/shuihu/ch/011.json` 的公有領域原文翻譯，不要參考或抄錄既有的白話水滸版本。用臺灣慣用的現代白話，保留完整情節和對話，不要改寫成摘要。詩詞改成清楚的白話，或保留原詩並加一句白話說明。人名、綽號照舊。
+2. 寫成 `classics/shuihu/bh/011.json`：`{"id":"011","label":"本站白話","blocks":[...]}`。段落數和每一段的類型（`p`／`v`／`h`）要和原文一致，方便對照有沒有漏段。
+3. 把 `"011"` 加進 `classics/shuihu/toc.json` 的 `baihua` 陣列。
+4. 若白話範圍變了，改 `js/classics.js` 裡「白話目前只有引首和第 1–10 回」這兩句提示。
+5. 本機開閱讀頁，確認原文／白話切換、目錄標記、繁簡和手機寬度都正常，再 commit、push。
+
 《水滸傳》的轉檔腳本在 repo 之外（下載維基文庫原始 wikitext 後只去標記，並逐字比對原文）。每週補天數的 `scripts/add_batch.py build` 只寫 `data/`，不會動到 `classics/`。
 
 ## 帳號與跨裝置同步（Supabase）
