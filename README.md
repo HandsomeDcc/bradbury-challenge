@@ -72,6 +72,28 @@ python3 scripts/add_batch.py todo --count 30     # 列出下一批 90 篇與原�
    — 資料不完整的天會被略過；`readyThrough` 只會推進到「連續完整」的最後一天。它會更新 `data/days/`、`plan.json` 的 status、`data/plan/` 與 `progress.json`。
 6. 本機開 `python3 -m http.server` 檢查幾天，然後 `git add -A && git commit -m "Content: days 31-60" && git push`。GitHub Pages 約一分鐘後更新。
 
+## 名著（整本古典小說）
+
+首頁標題下方有「📚 名著」入口，連到 `classics/`（書目），每本書在 `classics/<書代號>/`。目前只有《水滸傳》（`classics/shuihu/`，一百二十回本，另含序、引首，共 122 個檔案）。
+
+| 檔案 | 內容 |
+|---|---|
+| `classics/books.json` | 書目：每本書的 `id`、`title`、`author`、`edition`、`chapters`、`extra`、`path`。 |
+| `classics/index.html` | 書目頁，讀 `books.json`。 |
+| `classics/<書代號>/index.html` | 該書的目錄／閱讀頁；沒有參數時顯示目錄，`?c=<回代號>` 顯示那一回。內容由 `data-book` 指定書代號。 |
+| `classics/<書代號>/toc.json` | 書名、版本、來源，以及 `chapters` 清單（依閱讀順序，每項 `id`、`title`）。 |
+| `classics/<書代號>/ch/<回代號>.json` | 一回一個檔，開到才載入。`blocks` 依序為段落 `{t:"p", s}`、詩詞 `{t:"v", lines:[…]}`、小標 `{t:"h", s}`。 |
+| `js/classics.js`、`css/classics.css` | 名著區共用的程式與樣式。配色、字級、用字沿用首頁存在 localStorage `bradbury-challenge-prototype-v1` 的設定；上次讀到的回數存在 `bradbury-classics-progress-v1`（只存在瀏覽器，不同步到帳號）。 |
+
+新增另一本名著（例如 `<書代號>` = `sanguo`）：
+
+1. 複製 `classics/shuihu/index.html` 成 `classics/sanguo/index.html`，把 `data-book="shuihu"` 和 `<title>` 改成新書。
+2. 準備公有領域原文（例如中文維基文庫），去除 wiki 標記，每一回寫成 `classics/sanguo/ch/<回代號>.json`，格式同上；再寫 `classics/sanguo/toc.json`（`chapters` 依順序列出全部回目）。確認每一回都存在且不是空的。
+3. 在 `classics/books.json` 的 `books` 加一筆，`path` 填 `sanguo/`。
+4. 本機 `python3 -m http.server` 檢查後 commit、push。
+
+《水滸傳》的轉檔腳本在 repo 之外（下載維基文庫原始 wikitext 後只去標記，並逐字比對原文）。每週補天數的 `scripts/add_batch.py build` 只寫 `data/`，不會動到 `classics/`。
+
 ## 帳號與跨裝置同步（Supabase）
 
 任何人都能註冊（電子郵件＋密碼）；不登入時一切照舊，只存在瀏覽器 localStorage。登入後同步：心得（含刪除與所對應的作品）、已讀進度、開始日期、閱讀設定（配色、字級、用字、順序）、每日抽選種子。

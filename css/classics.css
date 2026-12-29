@@ -1,0 +1,31 @@
+/* 名著區：沿用 style.css 的配色變數（--bg/--fg/--panel/--border）與字級（--fs） */
+.toplink { margin:0 0 14px; }
+.toplink a { font-weight:700; }
+.book { margin-top:18px; }
+.book h2 { margin:0 0 6px; font-size:28px; line-height:1.35; }
+.book .meta { margin:0 0 6px; font-size:16px; line-height:1.7; }
+.book .btn.wide { text-align:center; }
+a.btn { display:inline-flex; align-items:center; justify-content:center; text-decoration:none; }
+.continue { margin-top:18px; }
+.continue .btn { font-size:19px; }
+.toc { list-style:none; margin:12px 0 0; padding:0; }
+.toc li { border-bottom:1px solid var(--border); }
+.toc a { display:flex; gap:10px; align-items:baseline; padding:12px 4px; min-height:48px; text-decoration:none; font-weight:600; font-size:18px; line-height:1.5; color:var(--fg); }
+.toc a.current { font-weight:800; text-decoration:underline; }
+.toc .n { flex:0 0 5.2em; font-weight:800; }
+.toc .tt { flex:1; min-width:0; }
+.chapter-title { margin:18px 0 6px; font-size:26px; line-height:1.4; font-weight:800; }
+.chapter-sub { margin:0 0 8px; }
+.text { margin-top:8px; font-size:var(--fs); line-height:1.9; word-break:break-word; letter-spacing:.2px; }
+.text p { margin:0 0 1em; text-indent:2em; }
+.text p.noindent { text-indent:0; }
+.text h3 { margin:1.4em 0 .8em; font-size:1.15em; line-height:1.4; font-weight:800; }
+.text .verse { margin:0 0 1em; padding-left:1em; }
+.text .verse div { line-height:1.9; }
+.chapter-end { margin-top:28px; }
+.chapter-end .row .btn { flex:1; min-width:120px; }
+.srcnote { margin-top:28px; }
+details.settings { margin-top:32px; border-top:4px solid var(--fg); padding-top:12px; }
+details.settings summary { font-size:20px; font-weight:800; cursor:pointer; min-height:44px; line-height:1.8; }
+.bar .btn { padding:10px 8px; }
+#chapterNav .btn { max-width:none; }
